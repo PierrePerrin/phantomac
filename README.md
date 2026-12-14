@@ -6,16 +6,24 @@
 
 <p align="center">
   <b>Build native iOS apps without a Mac.</b><br>
-  An open-source SwiftUI template that compiles, signs and ships to TestFlight from GitHub Actions.
+  An open-source, AI-ready SwiftUI template that compiles, signs and ships to TestFlight from GitHub Actions.
+</p>
+
+<p align="center">
+  🤖 <b>AI-ready:</b> works out of the box with Codex, Copilot, Cursor, Gemini, Claude Code and any agent that reads <code>AGENTS.md</code>.
 </p>
 
 ---
 
+Phantomac is an **AI-ready template**: it is built so a coding agent can do the work with you.
+Open your copy in your agent of choice and say *"onboard me"*: it names your app, sets up your
+Apple certificate and provisioning profile, and gets you to TestFlight. After that, `AGENTS.md`
+and 11 ready-made skills tell the agent how to add features, lint, test, release and update
+the App Store page, all without Xcode.
+
 Write Swift on Linux, Windows, an iPad or in a Codespace. Lint locally. Let GitHub's macOS
 runners do what only a Mac can: generate the project, compile, run the tests on simulators,
-take the App Store screenshots, sign and upload. Coding agents get the same map: `AGENTS.md`
-and ready-made skills tell any of them how to work here without Xcode, and an onboarding skill
-walks you from template to your own app, Apple certificate and provisioning profile included.
+take the App Store screenshots, sign and upload.
 
 ## What's inside
 
