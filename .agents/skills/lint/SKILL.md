@@ -13,8 +13,8 @@ scripts/lint.sh --release  # also fail on TODO placeholders in fastlane/metadata
 
 What it runs:
 
-1. **SwiftLint `--strict`** with `.swiftlint.yml`. On Linux the script downloads
-   `swiftlint-static` into `.tools/` (pin a version with `SWIFTLINT_VERSION` in app.env). Three
+1. **SwiftLint `--strict`** with `.swiftlint.yml`. The script downloads the
+   `SWIFTLINT_VERSION` from app.env into `.tools/` (on Linux, `swiftlint-static`). Three
    rules need SourceKit and are skipped on Linux (`literal_expression_end_indentation`,
    `multiline_function_chains`, `statement_position`); they still run on macOS and in the
    Build & test workflow.

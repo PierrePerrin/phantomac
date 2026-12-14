@@ -68,10 +68,6 @@ it reuses what exists. The manual route follows.
 
 ## 5b. Distribution certificate by hand
 
-Pick a mode with `SIGNING_MODE` in `app.env`.
-
-### `api` (default): one certificate in a secret
-
 No Keychain Access needed; `openssl` does it:
 
 ```sh
@@ -85,20 +81,6 @@ scripts/make_certificate.sh p12 signing/distribution.cer
 The TestFlight lane then downloads (or creates) the App Store provisioning profile through the
 API on every run. Keep `signing/distribution.key` safe or delete `signing/` once the secrets
 are stored: the secret holds a copy.
-
-### `match`: certificates in an encrypted git repo
-
-Better when several apps or people share one team. Create an empty **private** repository,
-then:
-
-| Secret | Value |
-|---|---|
-| `MATCH_GIT_URL` | `https://github.com/you/certificates.git` |
-| `MATCH_PASSWORD` | a strong passphrase (encrypts the repo's contents) |
-| `MATCH_GIT_BASIC_AUTHORIZATION` | `echo -n "your-user:<token with access to that repo>" \| base64` |
-
-Run the **Signing setup (fastlane match)** workflow once. It creates the certificate and profile
-and pushes them, encrypted, to that repo.
 
 ## 6. App Store texts
 
@@ -114,10 +96,21 @@ API can't: App Privacy, age rating, pricing and availability.
 
 ## Secrets summary
 
-| Secret | Needed by | Mode |
-|---|---|---|
-| `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8_BASE64` | TestFlight, App Review, Metadata, Screenshots upload | all |
-| `DIST_CERT_P12_BASE64`, `DIST_CERT_PASSWORD` | TestFlight | `api` |
-| `MATCH_GIT_URL`, `MATCH_PASSWORD`, `MATCH_GIT_BASIC_AUTHORIZATION` | TestFlight, match setup | `match` |
+| Secret | Needed by |
+|---|---|
+| `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8_BASE64` | TestFlight, App Review, Metadata, Screenshots upload |
+| `DIST_CERT_P12_BASE64`, `DIST_CERT_PASSWORD` | TestFlight |
 
 Optional repository **variable** `MACOS_RUNNER`: the macOS runner label (default `xcode-27`).
+
+## Signing failures
+
+| Message | Fix |
+|---|---|
+| `Missing App Store Connect API key secrets` | step 4 |
+| `Set APP_TEAM_ID` | step 2 (`scripts/check_config.sh --release` checks app.env) |
+| `Could not find App ... with bundle identifier` | step 3, with exactly the same bundle ID |
+| `Could not create another Distribution certificate` | Apple allows only a few: revoke an unused one at developer.apple.com, redo step 5 |
+| `No signing certificate "Apple Distribution" found` / `MAC verification failed` | wrong `DIST_CERT_PASSWORD`, or a .p12 without its private key: redo `make_certificate.sh p12` |
+| `Provisioning profile doesn't include ... entitlement` | enable the capability on the App ID, delete the old App Store profile on developer.apple.com, run again |
+| `401` / `NOT_AUTHORIZED` | API key revoked or role too low; `ASC_KEY_P8_BASE64` must be the base64 of the whole .p8 |

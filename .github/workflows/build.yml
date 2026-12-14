@@ -34,15 +34,12 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Load app.env
-        uses: ./.github/actions/load-config
-
       - name: Show Xcode
         run: xcodebuild -version && sw_vers -productVersion
 
       - name: Install tools
         run: |
-          brew install xcodegen swiftlint || true
+          which xcodegen || brew install xcodegen
           which xcpretty || gem install xcpretty --no-document
 
       - name: Lint

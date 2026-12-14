@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Makes an Apple Distribution certificate without a Mac (needs only openssl), for SIGNING_MODE=api.
+# Makes an Apple Distribution certificate without a Mac (needs only openssl).
 #
 #   scripts/make_certificate.sh request "Your Name" you@example.com
 #       1. writes signing/distribution.key (keep it secret) and signing/distribution.certSigningRequest

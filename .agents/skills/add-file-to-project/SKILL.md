@@ -66,7 +66,7 @@ Add a target in `project.yml` (`type: app-extension`, `platform: iOS`, its own s
 bundle ID `${APP_BUNDLE_ID}.widget`), embed it from the app with
 `dependencies: - target: <Name>`, and add it to `.swiftlint.yml` `included`. Release signing
 handles the app target only: extend the `beta` lane in `fastlane/Fastfile` with a second
-`get_provisioning_profile` (or match `app_identifier` list) and a second
+`get_provisioning_profile` and a second
 `update_code_signing_settings` + `provisioningProfiles` entry for the extension's bundle ID.
 
 ## Check

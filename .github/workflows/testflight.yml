@@ -31,13 +31,8 @@ jobs:
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
       ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
-      # SIGNING_MODE=api
       DIST_CERT_P12_BASE64: ${{ secrets.DIST_CERT_P12_BASE64 }}
       DIST_CERT_PASSWORD: ${{ secrets.DIST_CERT_PASSWORD }}
-      # SIGNING_MODE=match
-      MATCH_GIT_URL: ${{ secrets.MATCH_GIT_URL }}
-      MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
-      MATCH_GIT_BASIC_AUTHORIZATION: ${{ secrets.MATCH_GIT_BASIC_AUTHORIZATION }}
       FASTLANE_SKIP_UPDATE_CHECK: "1"
       FASTLANE_HIDE_GITHUB_ISSUES: "1"
       FASTLANE_OPT_OUT_USAGE: "1"
@@ -45,7 +40,7 @@ jobs:
       - uses: actions/checkout@v5
 
       - name: Load app.env
-        uses: ./.github/actions/load-config
+        run: sed -nE 's/^([A-Z][A-Z0-9_]*)="?([^"]*)"?$/\1=\2/p' app.env >> "${GITHUB_ENV}"
 
       - name: Check the tag matches APP_VERSION
         if: ${{ github.ref_type == 'tag' }}

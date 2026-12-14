@@ -1,8 +1,8 @@
 import XCTest
 
 /// Takes the App Store screenshots. scripts/screenshots.sh runs it once per simulator and
-/// language, with SCREENSHOT_DIR, SCREENSHOT_LANG and SCREENSHOT_SCENES. Each `save("NN-Scene")`
-/// writes NN-Scene.png there: add one step per screen the App Store page should show, in order.
+/// language, with SCREENSHOT_DIR, SCREENSHOT_PREFIX and SCREENSHOT_LANG. Each `save("NN-Scene")`
+/// writes <prefix>NN-Scene.png there: add one step per screen the App Store page should show, in order.
 final class ScreenshotTests: XCTestCase {
     private var outputDirectory: URL {
         let path = ProcessInfo.processInfo.environment["SCREENSHOT_DIR"] ?? NSTemporaryDirectory()
@@ -13,12 +13,9 @@ final class ScreenshotTests: XCTestCase {
         ProcessInfo.processInfo.environment["SCREENSHOT_LANG"] ?? "en"
     }
 
-    /// Scenes to take, from SCREENSHOT_SCENES (comma-separated), or all.
-    private var scenes: Set<String>? {
-        guard let value = ProcessInfo.processInfo.environment["SCREENSHOT_SCENES"], !value.isEmpty else {
-            return nil
-        }
-        return Set(value.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) })
+    /// File name prefix, such as "iphone-".
+    private var prefix: String {
+        ProcessInfo.processInfo.environment["SCREENSHOT_PREFIX"] ?? ""
     }
 
     @MainActor
@@ -49,16 +46,13 @@ final class ScreenshotTests: XCTestCase {
         return app
     }
 
-    /// Writes the screen as NN-Scene.png into the output folder (the simulator shares the
-    /// Mac's file system), and attaches it to the test result too.
+    /// Writes the screen as <prefix>NN-Scene.png into the output folder (the simulator shares
+    /// the Mac's file system), and attaches it to the test result too.
     @MainActor
     private func save(_ name: String) throws {
-        if let scenes, !scenes.contains(name), !scenes.contains(String(name.dropFirst(3))) {
-            return
-        }
         sleep(1)
         let screenshot = XCUIScreen.main.screenshot()
-        try screenshot.pngRepresentation.write(to: outputDirectory.appendingPathComponent("\(name).png"))
+        try screenshot.pngRepresentation.write(to: outputDirectory.appendingPathComponent("\(prefix)\(name).png"))
         let attachment = XCTAttachment(screenshot: screenshot)
         attachment.name = name
         attachment.lifetime = .keepAlways

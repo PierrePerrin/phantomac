@@ -5,7 +5,7 @@ description: Ship the app - bump the version, write What's New, upload a build t
 
 # Release
 
-Prerequisite: Apple setup done once (setup-signing skill). Every step that starts a workflow
+Prerequisite: Apple setup done once (onboarding skill, or `Docs/SETUP.md`). Every step that starts a workflow
 needs the user's go-ahead.
 
 ## 1. Version
@@ -52,6 +52,6 @@ which page to fill in.
 
 ## Failures
 
-- Signing (certificate, profile, team): see the setup-signing skill.
+- Signing (certificate, profile, team): see "Signing failures" at the end of `Docs/SETUP.md`.
 - "build number already used": run TestFlight with a higher `build_number` input.
 - "version is closed for new builds": the version was already released; bump it.

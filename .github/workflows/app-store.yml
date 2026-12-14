@@ -39,9 +39,6 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Load app.env
-        uses: ./.github/actions/load-config
-
       - name: Check settings and texts
         run: |
           scripts/check_config.sh --release

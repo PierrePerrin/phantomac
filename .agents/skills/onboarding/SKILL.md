@@ -112,7 +112,10 @@ scripts/rename_app.sh NoteBox --display-name "Note Box" --bundle-id com.janedoe.
 
 Leave out `--team-id` if step 4 is still pending. Then update `fastlane/metadata/*/name.txt`
 (App Store name, unique on the store, can differ from the Home Screen name) and replace the
-sample description; offer to replace the README intro with one about their app. Then:
+sample description and `copyright.txt`. The README and LICENSE still describe Phantomac: offer
+to replace the README with a short one about their app (keep the commands they'll use), and
+ask whose name goes in `LICENSE` (or whether they want another license, or none for a closed
+app). Then:
 
 ```sh
 scripts/lint.sh
@@ -155,12 +158,6 @@ password?"** (Most people without a Mac don't.)
 - **Not yet / only on another Mac's keychain**: let `apple_setup` create one. Apple allows only
   a few per team: if it refuses, the user revokes an unused one at
   https://developer.apple.com/account/resources/certificates/list (only if nothing else uses it).
-
-**Ask: "Do you use fastlane match already (certificates in a private git repo)?"**
-
-- **Yes**: set `SIGNING_MODE=match` in `app.env`, follow the match part of the setup-signing
-  skill; `apple_setup` then only does the bundle ID and app check.
-- **No**: keep `SIGNING_MODE=api`.
 
 Then read its report line by line:
 
