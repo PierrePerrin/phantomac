@@ -2,7 +2,8 @@
 
 <p align="center">
   <b>Build native iOS apps without a Mac.</b><br>
-  An open-source, AI-ready SwiftUI template that compiles, signs and ships to TestFlight from GitHub Actions.
+  An open-source, AI-ready SwiftUI template that compiles, signs and ships to TestFlight from GitHub Actions.<br>
+  No Mac to buy, and no CI bill on public repos.
 </p>
 
 <p align="center">
@@ -33,7 +34,7 @@ take the App Store screenshots, sign and upload.
 | 📝 **Metadata** | App Store texts in git (`fastlane/metadata`), length checks, upload from Linux |
 | 🤖 **AI ready, any agent** | `AGENTS.md` + 10 portable skills (Agent Skills format) for Codex, Copilot, Cursor, Gemini, Claude and others |
 | 🧭 **AI onboarding** | "Onboard me": your agent renames the app, registers the bundle ID, makes the certificate and profile, sets the secrets |
-| 💸 **Pay-as-you-go CI** | every workflow is manual or tag-triggered: no surprise macOS minutes |
+| 💸 **Free CI on public repos** | GitHub's standard macOS runners cost nothing on public repositories. On private ones every workflow is manual or tag-triggered: no surprise minutes |
 
 ## Quick start
 
