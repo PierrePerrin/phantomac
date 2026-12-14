@@ -1,116 +1,217 @@
 ---
 name: onboarding
-description: First-run setup of a fresh copy of the template - ask the user about their app, rename it, set the bundle ID and team, register the bundle ID, guide them through creating the App Store Connect app, make the certificate and provisioning profile, set the GitHub secrets. Use when app.env still has com.example, or the user says set up, onboard, start, make it mine.
+description: First-run setup of a fresh copy of the template, step by step for someone who may have nothing yet - tools, GitHub, Apple Account, Apple Developer Program, app name and bundle ID, App Store Connect API key, app record, certificate, provisioning profile, GitHub secrets, first build. Use when app.env still has com.example, or the user says set up, onboard, start, make it mine.
 ---
 
-# Onboarding: from template to "ready to ship"
+# Onboarding: from template to TestFlight
 
-Goal: in one conversation, the user's copy has their app name, bundle ID and team, and
-everything Apple needs is created, so the TestFlight workflow can run. Works on any OS.
+Goal: by the end, the user's copy has their app's name and bundle ID, and everything Apple
+needs exists, so the TestFlight workflow can ship it. The user may already have some of it
+(an Apple Developer account, an API key, even the app in App Store Connect) or none of it.
 
-Talk to the user in plain words; they may never have shipped an iOS app. Do the repo work
-yourself. Apple websites are the user's part: give the exact URL, button and value to type.
-Ask one group of questions at a time. Don't start GitHub workflows without a yes.
+## How to run this
+
+- **Every step starts with a question: "Do you already have X?"** Then follow the
+  **Already have it** branch (find it, check it, reuse it) or the **Not yet** branch (create it,
+  with the exact URL, button and value). Never assume either way; never redo what exists.
+- Plain words. The user may never have shipped an app. One step at a time; wait for the answer.
+- You do the repo and terminal work. Apple's and GitHub's websites are the user's part.
+- Secrets (the .p8 key, passwords, .p12) never go in the chat or in a committed file.
+- If a step is blocked (enrollment pending, no Ruby), say what can still be done now, do it,
+  and tell the user exactly where to pick up later. Steps 1, 5 and 6 need no Apple membership.
+- Don't start GitHub workflows without a yes (macOS minutes cost money on private repos).
+- **Resuming**: run the checks in step 0 first; skip every step whose check already passes.
 
 ## 0. Where things stand
 
 ```sh
-scripts/check_config.sh --release   # what is still the example
-git remote -v                               # their GitHub repo
-command -v gh ruby bundle                   # tools available here
+uname -s                                   # Darwin = a Mac; anything else is fine too
+scripts/check_config.sh --release          # what in app.env is still the example
+git remote -v                              # is this their own copy?
+command -v git gh ruby bundle              # tools on this machine
+gh auth status 2>/dev/null && gh secret list 2>/dev/null   # secrets already set
+ls signing/ 2>/dev/null                    # certificate files from an earlier run
 ```
 
-## 1. Ask about the app
+Tell the user in two or three lines what is done and what's left, then start at the first
+step that isn't done.
 
-Ask, with a suggestion for each based on what they told you:
+## 1. Tools on this machine
 
-1. **App name** shown under the icon (max 30 characters), e.g. "Note Box".
-2. **Code name** for the Xcode target: the app name in PascalCase without spaces ("NoteBox").
-3. **Bundle ID**: reverse domain they own or their name, lowercase, e.g. `com.janedoe.notebox`.
-   It can never change once the app exists on the App Store.
-4. **Team ID**: 10 characters at https://developer.apple.com/account > Membership details.
-   No paid Apple Developer Program membership yet? They can still rename and build; signing
-   waits. Enrolling: https://developer.apple.com/programs/enroll/ (takes up to 48 hours).
-5. **Languages** beyond English (French is included; remove it or add others with the
-   localize skill).
+Ask: "Do you have Git, the GitHub CLI and Ruby installed?" (Check with the command above.)
 
-## 2. Rename and configure
+- **Already have them**: `gh auth status` must show them logged in; otherwise `gh auth login`.
+  Ruby must be 3.4+ (`ruby -v`); then run `bundle install` once.
+- **Not yet**:
+  - macOS: `brew install git gh ruby` (Homebrew: https://brew.sh).
+  - Linux / Codespaces: `sudo apt-get install -y git gh ruby-full` (or the distro's packages);
+    Codespaces already has git and gh.
+  - Windows: use WSL (`wsl --install`, then the Linux line) or Git Bash plus
+    https://cli.github.com and https://rubyinstaller.org.
+  - Without Ruby, everything still works except the automatic Apple setup (step 8): fall back
+    to the manual route in `Docs/SETUP.md` there.
+
+## 2. GitHub account and their own copy
+
+Ask: "Do you have a GitHub account, and is this repository your own copy of Phantomac?"
+
+- **Already have it**: `git remote -v` should point to their account, not the template.
+- **Not yet**: account at https://github.com/signup. Then on the Phantomac page,
+  **Use this template** > **Create a new repository**, pick a name; public gives free
+  GitHub-hosted runner minutes, private bills macOS minutes. Clone it and continue there.
+
+## 3. Apple Account
+
+Ask: "Do you have an Apple Account (Apple ID), the one you use on an iPhone or for iCloud?"
+
+- **Already have it**: it must have two-factor authentication on (it does if they use it on
+  a recent iPhone). They can use it for development or create a separate one for their
+  business.
+- **Not yet**: https://account.apple.com > **Create Your Apple Account**. Turn on two-factor
+  authentication (needs a phone number).
+
+## 4. Apple Developer Program
+
+Ask: "Are you a member of the Apple Developer Program (the paid one, 99 USD a year)?"
+
+- **Already have it**: sign in at https://developer.apple.com/account. Under **Membership
+  details**, it must say active. Note the **Team ID** (10 characters). If they belong to
+  several teams (an employer's), ask which team publishes this app.
+- **Not sure**: same page. If it only offers to enroll, they're not a member yet.
+- **Not yet**: https://developer.apple.com/programs/enroll/
+  - Individual: name on the App Store is their own name; needs ID verification in the Apple
+    Developer app on an iPhone/iPad, or the web form. Usually approved in hours, up to 2 days.
+  - Organization: needs a legal entity, a D-U-N-S number (free, can take a week or more) and a
+    website; the store shows the company name.
+  - While waiting: do steps 5 and 6 now, and offer the Build & test workflow (no Apple account
+    needed to compile). Come back to step 7 once the welcome email arrives.
+
+Before continuing, they should sign in once at https://appstoreconnect.apple.com and
+https://developer.apple.com/account and accept any agreement banner: Apple refuses API calls
+until the latest Program License Agreement is accepted (by the Account Holder).
+
+## 5. Name and bundle ID
+
+Ask: "Does this app already exist in App Store Connect, or did you already register a bundle
+ID for it?"
+
+- **Already have it**: use exactly that bundle ID (App Store Connect > the app > App
+  Information > Bundle ID). Take the name from there too.
+- **Not yet**: agree on, with a suggestion for each:
+  1. **Home Screen name** (max 30 characters), e.g. "Note Box".
+  2. **Code name** for the Xcode target: PascalCase, no spaces ("NoteBox").
+  3. **Bundle ID**: reverse domain they own, or `com.<their name>.<app>`, lowercase, e.g.
+     `com.janedoe.notebox`. It can never change once the app is on the App Store.
+  4. **Languages** beyond English (French is included; add or remove with the localize skill).
+
+## 6. Make the copy theirs
 
 ```sh
 scripts/rename_app.sh NoteBox --display-name "Note Box" --bundle-id com.janedoe.notebox --team-id ABCDE12345
 ```
 
-Then update the App Store texts with the new name: `fastlane/metadata/*/name.txt` (the App
-Store name can differ from the Home Screen name; it must be unique on the store), and replace
-the sample description. Replace the README's template intro with a short one about their app
-if they want. Check and commit on a branch:
+Leave out `--team-id` if step 4 is still pending. Then update `fastlane/metadata/*/name.txt`
+(App Store name, unique on the store, can differ from the Home Screen name) and replace the
+sample description; offer to replace the README intro with one about their app. Then:
 
 ```sh
 scripts/lint.sh
 git switch -c setup/onboarding && git add -A && git commit -m "chore: make the template NoteBox"
 ```
 
-## 3. App Store Connect API key (the user, in a browser)
+## 7. App Store Connect API key
 
-Tell them:
+Ask: "Do you already have an App Store Connect API key (a .p8 file) with App Manager or Admin
+access?"
 
-> Open https://appstoreconnect.apple.com/access/integrations/api, choose Team Keys, click +,
-> name it "CI", access **App Manager**, Generate. Download the .p8 file (Apple lets you
-> download it only once) and tell me the **Key ID** and the **Issuer ID** shown on that page.
+- **Already have it**: they need the **.p8 file** (Apple lets you download it only once), its
+  **Key ID** and the **Issuer ID**, all at https://appstoreconnect.apple.com/access/integrations/api.
+  Lost the .p8? Revoke that key there and create a new one (Not yet branch).
+- **Not yet**: at https://appstoreconnect.apple.com/access/integrations/api > **Team Keys**.
+  The first time, the Account Holder clicks **Request Access** and accepts. Then **+**, name
+  "CI", access **App Manager**, **Generate**, **Download** the .p8. Only the Account Holder or
+  an Admin can do this.
 
-Have them put the .p8 file somewhere outside the repo, or in `signing/` (git-ignored). Never
-paste the key's contents into the chat or a committed file.
+Have them save the .p8 outside the repo, or in `signing/` (git-ignored), and tell you the Key
+ID, the Issuer ID and the file's path. Not its contents.
 
-## 4. Apple setup (automatic)
-
-Needs Ruby 3.4+ and Bundler (`bundle install` once). Then:
+## 8. Bundle ID, app record, certificate and profile (automatic)
 
 ```sh
 ASC_KEY_ID=XXXXXXXXXX ASC_ISSUER_ID=xxxxxxxx-... ASC_KEY_PATH=/path/AuthKey_XXXXXXXXXX.p8 \
   bundle exec fastlane apple_setup
 ```
 
-It is safe to run again; it reuses what exists. It:
+It reuses whatever exists and reports one line per item. Safe to run again after each fix.
+Before running, ask the two questions below; they change what it should do.
 
-1. registers the bundle ID (Certificates, IDs & Profiles > Identifiers),
-2. checks the App Store Connect app exists,
-3. creates an Apple Distribution certificate from a new private key in `signing/`, and a
-   `.p12` with a random password (`SIGNING_MODE=api`),
-4. creates the App Store provisioning profile for that bundle ID and certificate,
-5. lists the GitHub secrets, or sets them with `set_secrets:true` (needs `gh auth login`;
-   ask the user before setting secrets on their repo).
+**Ask: "Do you already have an Apple Distribution certificate, as a .p12 file with its
+password?"** (Most people without a Mac don't.)
 
-If step 2 says the app is missing, give the user this, filled in:
+- **Already have it**: copy it to `signing/distribution.p12`, put its password in
+  `signing/distribution.p12.password`, and the certificate as PEM in `signing/distribution.pem`
+  (`openssl pkcs12 -in signing/distribution.p12 -clcerts -nokeys -out signing/distribution.pem`,
+  add `-legacy` if OpenSSL 3 refuses). `apple_setup` then reuses it.
+- **Not yet / only on another Mac's keychain**: let `apple_setup` create one. Apple allows only
+  a few per team: if it refuses, the user revokes an unused one at
+  https://developer.apple.com/account/resources/certificates/list (only if nothing else uses it).
 
-> Open https://appstoreconnect.apple.com/apps, click **+** > **New App**:
-> Platforms **iOS**, Name **Note Box** (must be unique on the App Store; try a variant if
-> taken), Primary Language **English (U.S.)**, Bundle ID **Note Box - com.janedoe.notebox**
-> (registered in the previous step), SKU **notebox** (anything), User Access **Full Access**.
-> Click Create.
+**Ask: "Do you use fastlane match already (certificates in a private git repo)?"**
 
-Then run `apple_setup` again until every line is ✓. Apple refuses a new certificate when the
-team already has the maximum: the user revokes an unused one at
-https://developer.apple.com/account/resources/certificates/list.
+- **Yes**: set `SIGNING_MODE=match` in `app.env`, follow the match part of the setup-signing
+  skill; `apple_setup` then only does the bundle ID and app check.
+- **No**: keep `SIGNING_MODE=api`.
 
-Without Ruby here, fall back to the manual steps in `Docs/SETUP.md` (scripts/make_certificate.sh
-with openssl, profile created by the first TestFlight run).
+Then read its report line by line:
 
-## 5. Secrets
+- **Bundle ID**: registered or created. Nothing for the user to do.
+- **App record** (the API can't create it). If it says "No App Store Connect app yet", give
+  the user this, filled in:
+  > Open https://appstoreconnect.apple.com/apps, click **+** > **New App**: Platforms **iOS**,
+  > Name **Note Box** (unique on the store; try a variant if taken), Primary Language
+  > **English (U.S.)**, Bundle ID **com.janedoe.notebox** (in the list now), SKU **notebox**
+  > (anything), User Access **Full Access**. Click **Create**.
 
-With `set_secrets:true` they are set already. Otherwise the user adds them at
-GitHub > repo > Settings > Secrets and variables > Actions, or with `gh secret set NAME`
-(values on stdin). Required: `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8_BASE64`,
-`DIST_CERT_P12_BASE64`, `DIST_CERT_PASSWORD`. Check with `gh secret list`.
+  Then run `apple_setup` again.
+- **Certificate** and **App Store profile**: created or reused.
 
-Then tell the user to keep `signing/` safe (password manager or encrypted backup) or delete it:
-the secrets hold copies.
+## 9. GitHub secrets
 
-## 6. Finish
+Ask: "Shall I store the secrets in your GitHub repository with the GitHub CLI?"
 
-1. Push the branch and open a pull request with the rename.
-2. Offer, don't run: **Build & test** workflow (first compile), then **TestFlight**
-   (`git tag v1.0.0 && git push origin v1.0.0` after merging). Explain macOS runner minutes
-   cost money on private repos.
-3. What the website still needs before App Review (API can't do it): App Privacy answers,
-   age rating, price, and the review contact in `fastlane/metadata/review_information/`.
-4. Summarize: name, bundle ID, what was created at Apple, which secrets are set, what's left.
+- **Yes** (gh logged in, step 1): `bundle exec fastlane apple_setup set_secrets:true` (same
+  variables as step 8). Check with `gh secret list`.
+- **No / no gh**: they add each at GitHub > the repo > **Settings** > **Secrets and
+  variables** > **Actions** > **New repository secret**: `ASC_KEY_ID`, `ASC_ISSUER_ID`,
+  `ASC_KEY_P8_BASE64` (`base64 < AuthKey.p8 | tr -d '\n'`), `DIST_CERT_P12_BASE64`
+  (`base64 < signing/distribution.p12 | tr -d '\n'`), `DIST_CERT_PASSWORD` (contents of
+  `signing/distribution.p12.password`). Give them the commands; they paste the output.
+
+Then: keep `signing/` safe (password manager or encrypted backup) or delete it. The secrets
+hold copies, and a new certificate can always be made.
+
+## 10. First build
+
+1. Push the branch, open a pull request with the rename, and merge it when they're happy.
+2. Offer, don't run: **Build & test** workflow (first compile, a few macOS minutes), then
+   **TestFlight** (`git tag v1.0.0 && git push origin v1.0.0` on `main`).
+3. Ask: "Do you have the TestFlight app on your iPhone?" If not: install TestFlight from the
+   App Store. Once the build is processed (5 to 30 minutes), App Store Connect > the app >
+   **TestFlight** > **Internal Testing** > add themselves; the invite arrives by email.
+
+## 11. Before the first App Review
+
+Only the website can do these. Ask which are done, then list the rest with links:
+
+- **App Privacy** (App Store Connect > the app > App Privacy): the template collects nothing,
+  so "Data Not Collected" until they add analytics or accounts.
+- **Age rating**, **Price** (Pricing and Availability), **Category** (App Information).
+- **Review contact**: fill `fastlane/metadata/review_information/`, remove the `TODO`s.
+- **Privacy policy URL** and **support URL** in `fastlane/metadata/<locale>/`.
+- **Paid apps or in-app purchases** only: the Paid Apps Agreement, tax and bank info in
+  **Business**.
+
+## Finish
+
+Summarize: app name and bundle ID, what exists at Apple, which secrets are set, what's left
+and where to pick up (the next unchecked step above).

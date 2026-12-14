@@ -6,6 +6,17 @@ testing need none of it: only signing and uploading do.
 Using a coding agent? Ask it to "onboard me": the onboarding skill
 (`.agents/skills/onboarding/SKILL.md`) does these steps with you.
 
+## 0. Accounts you need (and what each costs)
+
+| Account | Needed for | If you don't have it |
+|---|---|---|
+| GitHub (free) | your copy, CI | https://github.com/signup |
+| Apple Account (free) | everything Apple | https://account.apple.com, with two-factor authentication |
+| Apple Developer Program (99 USD/year) | signing, TestFlight, App Store | https://developer.apple.com/programs/enroll/ (individual: hours to 2 days; organization: needs a D-U-N-S number) |
+
+Steps 1 and 6, and the Build & test workflow, need no Apple membership: start while enrollment
+is pending.
+
 ## 1. Make it yours
 
 1. **Use this template** on GitHub, clone your copy.
