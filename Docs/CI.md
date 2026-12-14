@@ -42,6 +42,6 @@ self-hosted Mac (`self-hosted`).
 - Compile errors: the **Compile** step ends with every `error:` line, deduplicated.
 - Test failures: the **Test** step ends with the failing expectations; the `test-results`
   artifact has the logs and the `.xcresult` bundle (open it in Xcode on a Mac, or read the logs).
-- Signing: see the table in `.agents/skills/setup-signing/SKILL.md`.
+- Signing: see the table at the end of `Docs/SETUP.md`.
 
 From a terminal: `gh run list`, `gh run view <id> --log-failed`, `gh run download <id>`.

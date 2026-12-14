@@ -30,6 +30,19 @@ BUNDLE_ID = ENV.fetch("APP_BUNDLE_ID")
 PROJECT = File.join(ROOT, "#{APP_TARGET}.xcodeproj")
 METADATA = File.join(ROOT, "fastlane", "metadata")
 
+# upload_to_app_store (deliver) for APP_VERSION, without a binary: the build comes from TestFlight.
+def app_store(**options)
+  upload_to_app_store(
+    app_identifier: BUNDLE_ID,
+    app_version: ENV["APP_VERSION"],
+    metadata_path: METADATA,
+    skip_binary_upload: true,
+    force: true,
+    run_precheck_before_submit: false,
+    **options
+  )
+end
+
 platform :ios do
   # App Store Connect API key from ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_P8_BASE64 (CI), or
   # ASC_KEY_PATH, the downloaded AuthKey_XXXX.p8 file (on your machine).
@@ -149,18 +162,12 @@ platform :ios do
         version: ENV["APP_VERSION"]
       ).to_s
     end
-    upload_to_app_store(
+    app_store(
       api_key: api_key,
-      app_identifier: BUNDLE_ID,
-      app_version: ENV["APP_VERSION"],
       build_number: build_number,
-      metadata_path: METADATA,
-      skip_binary_upload: true,
       skip_screenshots: true,
       submit_for_review: true,
       automatic_release: options[:automatic_release].to_s == "true",
-      force: true,
-      run_precheck_before_submit: false,
       submission_information: {
         add_id_info_uses_idfa: false,
         export_compliance_uses_encryption: false
@@ -170,30 +177,16 @@ platform :ios do
 
   desc "Upload the App Store texts in fastlane/metadata"
   lane :metadata do
-    upload_to_app_store(
-      api_key: asc_key,
-      app_identifier: BUNDLE_ID,
-      app_version: ENV["APP_VERSION"],
-      metadata_path: METADATA,
-      skip_binary_upload: true,
-      skip_screenshots: true,
-      force: true,
-      run_precheck_before_submit: false
-    )
+    app_store(api_key: asc_key, skip_screenshots: true)
   end
 
   desc "Upload the screenshots in dist/asc-upload (scripts/screenshots.sh lays them out)"
   lane :upload_screenshots do
-    upload_to_app_store(
+    app_store(
       api_key: asc_key,
-      app_identifier: BUNDLE_ID,
-      app_version: ENV["APP_VERSION"],
       screenshots_path: File.join(ROOT, "dist", "asc-upload"),
       overwrite_screenshots: true,
-      skip_binary_upload: true,
-      skip_metadata: true,
-      force: true,
-      run_precheck_before_submit: false
+      skip_metadata: true
     )
   end
 

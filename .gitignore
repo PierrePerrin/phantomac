@@ -40,7 +40,6 @@ api_key.json
 signing/
 
 # Screenshot runs
-/screenshots/
 /dist/
 __pycache__/
 

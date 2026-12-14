@@ -34,9 +34,6 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Load app.env
-        uses: ./.github/actions/load-config
-
       - name: Show Xcode
         run: xcodebuild -version && sw_vers -productVersion
 

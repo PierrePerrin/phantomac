@@ -14,7 +14,7 @@
 Phantomac is an **AI-ready template**: it is built so a coding agent can do the work with you.
 Open your copy in your agent of choice and say *"onboard me"*: it names your app, sets up your
 Apple certificate and provisioning profile, and gets you to TestFlight. After that, `AGENTS.md`
-and 11 ready-made skills tell the agent how to add features, lint, test, release and update
+and 10 ready-made skills tell the agent how to add features, lint, test, release and update
 the App Store page, all without Xcode.
 
 Write Swift on Linux, Windows, an iPad or in a Codespace. Lint locally. Let GitHub's macOS
@@ -31,7 +31,7 @@ take the App Store screenshots, sign and upload.
 | 🚀 **Deploy** | fastlane: archive, sign (API or match), upload to TestFlight, submit for App Review |
 | 🖼️ **Screenshots** | UI test captures iPhone 6.9" + iPad 13" per language, uploads to App Store Connect |
 | 📝 **Metadata** | App Store texts in git (`fastlane/metadata`), length checks, upload from Linux |
-| 🤖 **AI ready, any agent** | `AGENTS.md` + 11 portable skills (Agent Skills format) for Codex, Copilot, Cursor, Gemini, Claude and others |
+| 🤖 **AI ready, any agent** | `AGENTS.md` + 10 portable skills (Agent Skills format) for Codex, Copilot, Cursor, Gemini, Claude and others |
 | 🧭 **AI onboarding** | "Onboard me": your agent renames the app, registers the bundle ID, makes the certificate and profile, sets the secrets |
 | 💸 **Pay-as-you-go CI** | every workflow is manual or tag-triggered: no surprise macOS minutes |
 
@@ -75,25 +75,17 @@ the App Store Connect app, it walks you through field by field.
 
 ## Workflows
 
-| Workflow | Runner | Starts |
-|---|---|---|
-| Lint | Linux | manual |
-| Build & test | macOS | manual (tests: none / unit / ui / all) |
-| TestFlight | macOS | `v*` tag or manual |
-| Submit for App Review | Linux | manual |
-| App Store metadata | Linux | manual |
-| Screenshots | macOS + Linux | manual |
-| Signing setup (match) | macOS | manual, once |
-
-Nothing runs on push by default because macOS minutes cost money on private repos. Turning on
-`pull_request` for Lint (or more) is a one-line change: see [Docs/CI.md](Docs/CI.md).
+Lint, Build & test, TestFlight, Submit for App Review, App Store metadata, Screenshots and
+Signing setup (match). Nothing runs on push by default because macOS minutes cost money on
+private repos: start them from the Actions tab, or push a `v*` tag for TestFlight.
+[Docs/CI.md](Docs/CI.md) lists the runners and shows how to turn on `pull_request` for Lint.
 
 ## Scripts
 
 ```sh
 scripts/lint.sh [--fix] [--release]   # any OS
 scripts/bump_version.sh patch         # any OS
-scripts/rename_app.sh Name    # any OS
+scripts/rename_app.sh Name            # any OS
 bundle exec fastlane apple_setup      # any OS: bundle ID, certificate, profile, secrets
 scripts/make_certificate.sh request   # any OS (openssl): the certificate by hand
 scripts/generate.sh                   # macOS: Xcode project from project.yml
@@ -120,25 +112,10 @@ clone with symlinks on (`git clone -c core.symlinks=true ...`, Developer Mode en
 link arrives as a plain text file and Claude Code and Copilot won't see the skills.
 
 `onboarding` · `rename-app` · `add-feature` · `add-file-to-project` · `lint` · `run-ci` ·
-`release` · `metadata` · `screenshots` · `localize` · `setup-signing`
+`release` · `metadata` · `screenshots` · `localize`
 
 They teach an agent with no Mac to add code without touching the `.xcodeproj`, lint on Linux,
 ask before spending CI minutes, and read compile errors back from GitHub Actions.
-
-## Layout
-
-```
-app.env                 the one config file
-project.yml             XcodeGen spec (the .xcodeproj is generated, never committed)
-HelloWorld/             app sources and resources
-HelloWorldTests/        unit tests
-HelloWorldUITests/      UI tests + ScreenshotTests
-fastlane/               Fastfile lanes + App Store metadata
-scripts/                lint, build, test, screenshots, release helpers
-.github/workflows/      CI
-.agents/skills/         agent skills (.claude/skills links here)
-Docs/                   SETUP, CI, RELEASES
-```
 
 ## Made with it
 

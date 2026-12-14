@@ -121,3 +121,15 @@ API can't: App Privacy, age rating, pricing and availability.
 | `MATCH_GIT_URL`, `MATCH_PASSWORD`, `MATCH_GIT_BASIC_AUTHORIZATION` | TestFlight, match setup | `match` |
 
 Optional repository **variable** `MACOS_RUNNER`: the macOS runner label (default `xcode-27`).
+
+## Signing failures
+
+| Message | Fix |
+|---|---|
+| `Missing App Store Connect API key secrets` | step 4 |
+| `Set APP_TEAM_ID` | step 2 (`scripts/check_config.sh --release` checks app.env) |
+| `Could not find App ... with bundle identifier` | step 3, with exactly the same bundle ID |
+| `Could not create another Distribution certificate` | Apple allows only a few: revoke an unused one at developer.apple.com, redo step 5 |
+| `No signing certificate "Apple Distribution" found` / `MAC verification failed` | wrong `DIST_CERT_PASSWORD`, or a .p12 without its private key: redo `make_certificate.sh p12` |
+| `Provisioning profile doesn't include ... entitlement` | enable the capability on the App ID, delete the old App Store profile on developer.apple.com, run again |
+| `401` / `NOT_AUTHORIZED` | API key revoked or role too low; `ASC_KEY_P8_BASE64` must be the base64 of the whole .p8 |

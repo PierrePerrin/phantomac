@@ -23,14 +23,5 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Load app.env
-        uses: ./.github/actions/load-config
-
-      - name: Cache SwiftLint
-        uses: actions/cache@v4
-        with:
-          path: .tools
-          key: swiftlint-linux-${{ env.SWIFTLINT_VERSION || 'latest' }}-${{ runner.arch }}
-
       - name: Lint
         run: scripts/lint.sh

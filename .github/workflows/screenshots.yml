@@ -34,9 +34,6 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Load app.env
-        uses: ./.github/actions/load-config
-
       - name: Install tools
         run: |
           which xcodegen || brew install xcodegen
@@ -73,9 +70,6 @@ jobs:
       LC_ALL: C.UTF-8
     steps:
       - uses: actions/checkout@v5
-
-      - name: Load app.env
-        uses: ./.github/actions/load-config
 
       - uses: actions/download-artifact@v5
         with:
