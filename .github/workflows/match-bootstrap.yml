@@ -33,7 +33,7 @@ jobs:
 
       - name: Check settings
         run: |
-          python3 scripts/check_config.py --release
+          scripts/check_config.sh --release
           for name in MATCH_GIT_URL MATCH_PASSWORD; do
             [[ -n "${!name}" ]] || { echo "::error::Secret ${name} is not set (Docs/SETUP.md)."; exit 1; }
           done

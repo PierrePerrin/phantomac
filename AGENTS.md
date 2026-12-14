@@ -11,14 +11,15 @@ not load skills by itself. `.claude/skills` is a symlink to `.agents/skills` (Cl
 Copilot look there), so there is one copy: edit `.agents/skills/`.
 
 **First run:** if `app.env` still has `APP_BUNDLE_ID=com.example...`, this is a fresh copy of
-the template. Offer the **onboarding** skill before anything else (Claude Code users can
-start it with `claude "/onboarding"`).
+the template. Offer the **onboarding** skill before anything else. The README lists the
+command that starts it in each agent (`claude "/onboarding"`, `codex "Onboard me: follow
+.agents/skills/onboarding/SKILL.md"`, ...).
 
 ## Where you are
 
 You are probably **not on a Mac**. Check with `uname -s`:
 
-- `Linux` (or anything but `Darwin`): you can edit Swift, run `scripts/lint.sh`, run the Python
+- `Linux` (or anything but `Darwin`): you can edit Swift, run `scripts/lint.sh`, run the Bash
   and Ruby tooling, and start or read GitHub workflows. You cannot compile, run tests or
   open a simulator. CI is the first compiler: say so when you hand over uncompiled work.
 - `Darwin` with Xcode: every script works locally (`scripts/build.sh`, `scripts/test.sh`).
@@ -77,7 +78,7 @@ scripts/build.sh                # macOS: compile app + tests for the simulator
 scripts/test.sh [unit|ui|all]   # macOS: run tests on a simulator
 scripts/screenshots.sh          # macOS: App Store screenshots into dist/asc-upload
 scripts/bump_version.sh patch   # any OS: 1.0.0 -> 1.0.1 in app.env
-python3 scripts/rename_app.py NewName   # any OS: rename the target everywhere
+scripts/rename_app.sh NewName   # any OS: rename the target everywhere
 bundle exec fastlane apple_setup        # any OS: bundle ID, certificate, profile, secrets (onboarding)
 ```
 

@@ -11,7 +11,7 @@ Using a coding agent? Ask it to "onboard me": the onboarding skill
 1. **Use this template** on GitHub, clone your copy.
 2. Rename the app (optional; it starts as `HelloWorld`):
    ```sh
-   python3 scripts/rename_app.py NoteBox --display-name "Note Box" --bundle-id com.you.notebox --team-id ABCDE12345
+   scripts/rename_app.sh NoteBox --display-name "Note Box" --bundle-id com.you.notebox --team-id ABCDE12345
    ```
    or edit `app.env` by hand. `scripts/lint.sh` checks it.
 

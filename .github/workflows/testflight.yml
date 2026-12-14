@@ -56,7 +56,7 @@ jobs:
           fi
 
       - name: Check release settings
-        run: python3 scripts/check_config.py --release
+        run: scripts/check_config.sh --release
 
       - name: Show Xcode
         run: xcodebuild -version && sw_vers -productVersion

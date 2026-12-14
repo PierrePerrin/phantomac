@@ -58,7 +58,7 @@ else
 fi
 
 step "app.env"
-python3 scripts/check_config.py || failures=$((failures + 1))
+scripts/check_config.sh || failures=$((failures + 1))
 
 step "Secrets"
 scripts/check_no_secrets.sh || failures=$((failures + 1))
@@ -66,7 +66,7 @@ scripts/check_no_secrets.sh || failures=$((failures + 1))
 step "App Store metadata"
 metadata_args=()
 (( RELEASE )) && metadata_args+=(--for-upload)
-python3 scripts/validate_metadata.py ${metadata_args[@]+"${metadata_args[@]}"} || failures=$((failures + 1))
+scripts/validate_metadata.sh ${metadata_args[@]+"${metadata_args[@]}"} || failures=$((failures + 1))
 
 echo
 if (( failures )); then

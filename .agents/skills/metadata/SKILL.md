@@ -27,7 +27,7 @@ Locale folder names are App Store Connect codes: `en-US`, `fr-FR`, `de-DE`, `es-
 ## Edit
 
 1. Change the files. Plain text, no Markdown. Keep the brand name the same in every locale.
-2. `python3 scripts/validate_metadata.py --for-upload` (fails on limits and `TODO`).
+2. `scripts/validate_metadata.sh --for-upload` (fails on limits and `TODO`).
 
 ## Upload (ask first)
 

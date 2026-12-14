@@ -15,7 +15,7 @@ websites for the user; give them the exact page and field, and do the repo side 
 
 1. **app.env**: `APP_BUNDLE_ID` (not `com.example.*`), `APP_TEAM_ID` (10 characters, from
    developer.apple.com > Membership details), `APP_DISPLAY_NAME`. Check:
-   `python3 scripts/check_config.py --release`.
+   `scripts/check_config.sh --release`.
 2. **Bundle ID** registered: developer.apple.com > Certificates, IDs & Profiles > Identifiers.
 3. **App record**: appstoreconnect.apple.com > Apps > + > New App, same bundle ID.
 4. **API key** (App Store Connect > Users and Access > Integrations > App Store Connect API,

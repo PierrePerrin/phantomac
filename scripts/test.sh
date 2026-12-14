@@ -22,7 +22,7 @@ scripts/generate.sh
 if [[ -n "${SIMULATOR:-}" ]]; then
   destination="platform=iOS Simulator,name=${SIMULATOR}"
 else
-  udid="$(python3 scripts/pick_simulator.py iphone)"
+  udid="$(scripts/pick_simulator.sh iphone)"
   destination="id=${udid%% *}"
 fi
 echo "Testing (${WHAT}) on ${destination}"

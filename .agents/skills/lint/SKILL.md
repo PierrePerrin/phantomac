@@ -18,9 +18,9 @@ What it runs:
    rules need SourceKit and are skipped on Linux (`literal_expression_end_indentation`,
    `multiline_function_chains`, `statement_position`); they still run on macOS and in the
    Build & test workflow.
-2. **`scripts/check_config.py`**: app.env keys are present and well formed.
+2. **`scripts/check_config.sh`**: app.env keys are present and well formed.
 3. **`scripts/check_no_secrets.sh`**: no keys, certificates or tokens tracked in git.
-4. **`scripts/validate_metadata.py`**: App Store text length limits (name 30, subtitle 30,
+4. **`scripts/validate_metadata.sh`**: App Store text length limits (name 30, subtitle 30,
    keywords 100 bytes, promotional text 170, description 4000).
 
 ## Fixing violations

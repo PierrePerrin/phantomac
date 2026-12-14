@@ -15,7 +15,7 @@ Ask one group of questions at a time. Don't start GitHub workflows without a yes
 ## 0. Where things stand
 
 ```sh
-python3 scripts/check_config.py --release   # what is still the example
+scripts/check_config.sh --release   # what is still the example
 git remote -v                               # their GitHub repo
 command -v gh ruby bundle                   # tools available here
 ```
@@ -37,7 +37,7 @@ Ask, with a suggestion for each based on what they told you:
 ## 2. Rename and configure
 
 ```sh
-python3 scripts/rename_app.py NoteBox --display-name "Note Box" --bundle-id com.janedoe.notebox --team-id ABCDE12345
+scripts/rename_app.sh NoteBox --display-name "Note Box" --bundle-id com.janedoe.notebox --team-id ABCDE12345
 ```
 
 Then update the App Store texts with the new name: `fastlane/metadata/*/name.txt` (the App

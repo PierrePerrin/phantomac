@@ -44,8 +44,8 @@ jobs:
 
       - name: Check settings and texts
         run: |
-          python3 scripts/check_config.py --release
-          python3 scripts/validate_metadata.py --for-upload
+          scripts/check_config.sh --release
+          scripts/validate_metadata.sh --for-upload
 
       - uses: ruby/setup-ruby@v1
         with:

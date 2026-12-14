@@ -9,7 +9,7 @@
 #
 # Capture: builds the <APP_TARGET>Screenshots scheme once, then runs ScreenshotTests on one
 # simulator per device family and language. Raw shots land in screenshots/<family>/<model>/<lang>/.
-# Layout: scripts/raw_to_asc.py copies them to dist/asc-upload/<locale>/ for fastlane deliver.
+# Layout: scripts/raw_to_asc.sh copies them to dist/asc-upload/<locale>/ for fastlane deliver.
 #
 # Options: --devices ipad,iphone  --languages en,fr  --models iphone=iphone-17-pro-max
 #          --scenes 01-Hello,02-Tipped  --layout-only
@@ -71,7 +71,7 @@ if (( ! LAYOUT_ONLY )); then
   [[ -n "${xctestrun}" ]] || { echo "build-for-testing made no .xctestrun file." >&2; exit 1; }
 
   for family in ${DEVICES//,/ }; do
-    found="$(python3 scripts/pick_simulator.py "${family}" "${MODELS}")"
+    found="$(scripts/pick_simulator.sh "${family}" "${MODELS}")"
     udid="${found%% *}"
     model="${found#* }"
     echo "== ${family}: ${model} (${udid})"
@@ -102,4 +102,4 @@ if (( ! LAYOUT_ONLY )); then
   done
 fi
 
-python3 scripts/raw_to_asc.py --devices "${DEVICES}" --languages "${LANGUAGES}"
+scripts/raw_to_asc.sh --devices "${DEVICES}" --languages "${LANGUAGES}"

@@ -20,7 +20,7 @@ specifiers for interpolations: `%lld` Int, `%@` String, `%f` Double):
 
 Add every new key with a translation for each language in `project.yml` `localizations`.
 English needs no entry (the key is the English text) unless it has plural variations.
-Keep the file valid JSON (`python3 -m json.tool HelloWorld/Resources/Localizable.xcstrings`).
+Keep the file valid JSON (`jq . HelloWorld/Resources/Localizable.xcstrings`, or any JSON validator).
 Xcode adds keys it finds in code when it builds on a Mac; on Linux you add them by hand.
 
 ## Add a language

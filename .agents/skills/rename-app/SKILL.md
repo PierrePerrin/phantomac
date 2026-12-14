@@ -6,8 +6,8 @@ description: Rename the app - Xcode target and folders, Home Screen name, bundle
 # Rename the app
 
 ```sh
-python3 scripts/rename_app.py NoteBox                       # target, folders, types, docs
-python3 scripts/rename_app.py NoteBox --display-name "Note Box" --bundle-id com.me.notebox --team-id ABCDE12345
+scripts/rename_app.sh NoteBox                       # target, folders, types, docs
+scripts/rename_app.sh NoteBox --display-name "Note Box" --bundle-id com.me.notebox --team-id ABCDE12345
 ```
 
 - **Target name** (`APP_TARGET`, PascalCase): the script replaces the current name in every

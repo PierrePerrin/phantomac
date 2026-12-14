@@ -37,15 +37,17 @@ take the App Store screenshots, sign and upload.
 
 ## Quick start
 
-**With a coding agent:** use this template, open your copy in your agent of choice and say
-*"onboard me"*. With Claude Code, start it straight from the repo folder:
+**With a coding agent:** use this template, open your copy, and start the onboarding from the
+repository folder with your agent:
 
-```sh
-claude "/onboarding"
-```
-
-(or type `/onboarding` in a running session). Any other agent: ask it to *"follow
-.agents/skills/onboarding/SKILL.md"*.
+| Agent | Command |
+|---|---|
+| Claude Code | `claude "/onboarding"` |
+| Codex CLI | `codex "Onboard me: follow .agents/skills/onboarding/SKILL.md"` |
+| Gemini CLI | `gemini -i "Onboard me: follow .agents/skills/onboarding/SKILL.md"` |
+| GitHub Copilot CLI | `copilot -i "Onboard me: follow .agents/skills/onboarding/SKILL.md"` |
+| Cursor CLI | `cursor-agent "Onboard me: follow .agents/skills/onboarding/SKILL.md"` |
+| Any editor chat (Copilot, Cursor, Antigravity, Windsurf...) | type *Onboard me: follow .agents/skills/onboarding/SKILL.md* |
 
 The [onboarding skill](.agents/skills/onboarding/SKILL.md) asks for your app's name and bundle
 ID, renames everything, then (with an App Store Connect API key) registers the bundle ID, creates the distribution certificate and App Store provisioning
@@ -57,7 +59,7 @@ the App Store Connect app, it walks you through field by field.
 1. **Use this template** (top of this page) and clone your copy.
 2. Make it yours: edit [`app.env`](app.env), the one config file (display name, bundle ID, team ID, version), or
    ```sh
-   python3 scripts/rename_app.py NoteBox --display-name "Note Box" --bundle-id com.you.notebox
+   scripts/rename_app.sh NoteBox --display-name "Note Box" --bundle-id com.you.notebox
    ```
 3. Check it, on any OS:
    ```sh
@@ -91,7 +93,7 @@ Nothing runs on push by default because macOS minutes cost money on private repo
 ```sh
 scripts/lint.sh [--fix] [--release]   # any OS
 scripts/bump_version.sh patch         # any OS
-python3 scripts/rename_app.py Name    # any OS
+scripts/rename_app.sh Name    # any OS
 bundle exec fastlane apple_setup      # any OS: bundle ID, certificate, profile, secrets
 scripts/make_certificate.sh request   # any OS (openssl): the certificate by hand
 scripts/generate.sh                   # macOS: Xcode project from project.yml
@@ -153,7 +155,7 @@ More at [3.14 Studio](https://314studio.app).
 
 ## Requirements
 
-- To write code: any editor, Python 3, Bash, Git. Ruby 3.4 + Bundler only to run fastlane yourself.
+- To write code: any editor, Bash, Git (on Windows: WSL or Git Bash). Ruby 3.4 + Bundler only to run fastlane yourself.
 - To ship: a paid Apple Developer Program membership.
 - A Mac is optional: with one, every script also runs locally (Xcode 27, `brew install xcodegen swiftlint`).
 
