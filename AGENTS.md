@@ -28,14 +28,14 @@ You are probably **not on a Mac**. Check with `uname -s`:
 
 | Path | What |
 |---|---|
-| `app.env` | **The one config file**: target name, display name, bundle ID, team ID, version, iOS target, signing mode |
+| `app.env` | **The one config file**: target name, display name, bundle ID, team ID, version, iOS target |
 | `project.yml` | XcodeGen spec (source of truth for the Xcode project; `${...}` values come from app.env) |
 | `HelloWorld/` | App sources. `App/` Swift files, `Resources/` assets, string catalog, privacy manifest |
 | `HelloWorldTests/` | Unit tests (Swift Testing: `@Test`, `#expect`) |
 | `HelloWorldUITests/` | UI tests (XCTest) and `ScreenshotTests.swift` (App Store screenshots) |
 | `scripts/` | Everything you run: lint, build, test, screenshots, version bump, rename, certificate |
 | `fastlane/` | `Fastfile` lanes (TestFlight, review, metadata, screenshots), `metadata/` App Store texts |
-| `.github/workflows/` | Lint, Build & test, TestFlight, Submit for App Review, Metadata, Screenshots, match setup |
+| `.github/workflows/` | Lint, Build & test, TestFlight, Submit for App Review, Metadata, Screenshots |
 | `Docs/` | `SETUP.md` (accounts, secrets, signing, signing failures), `CI.md` (workflows, costs) |
 | `.agents/skills/` | Agent skills (`.claude/skills` is a symlink to it) |
 

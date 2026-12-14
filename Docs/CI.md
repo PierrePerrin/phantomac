@@ -10,7 +10,6 @@ Every Mac-only step runs on a GitHub-hosted macOS runner; everything else runs o
 | **Submit for App Review** (`app-store.yml`) | ubuntu | manual | submit a TestFlight build with fastlane/metadata |
 | **App Store metadata** (`metadata.yml`) | ubuntu | manual | upload fastlane/metadata |
 | **Screenshots** (`screenshots.yml`) | macOS, then ubuntu | manual | capture on simulators, optionally upload |
-| **Signing setup** (`match-bootstrap.yml`) | macOS | manual, once | create match certificate + profile |
 
 ## Why nothing runs on push (a config choice)
 

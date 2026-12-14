@@ -159,12 +159,6 @@ password?"** (Most people without a Mac don't.)
   a few per team: if it refuses, the user revokes an unused one at
   https://developer.apple.com/account/resources/certificates/list (only if nothing else uses it).
 
-**Ask: "Do you use fastlane match already (certificates in a private git repo)?"**
-
-- **Yes**: set `SIGNING_MODE=match` in `app.env`, follow the match part of `Docs/SETUP.md`
-  (step 5b); `apple_setup` then only does the bundle ID and app check.
-- **No**: keep `SIGNING_MODE=api`.
-
 Then read its report line by line:
 
 - **Bundle ID**: registered or created. Nothing for the user to do.

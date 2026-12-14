@@ -29,7 +29,7 @@ take the App Store screenshots, sign and upload.
 | 📱 **Hello World app** | SwiftUI, Swift 6 (main-actor by default), iPhone + iPad, iOS 26+, English + French |
 | 🧹 **Lint anywhere** | SwiftLint strict + secret scan + config and App Store text checks, runs on Linux (`scripts/lint.sh`) |
 | 🔨 **Build & test** | XcodeGen project, compile check, unit tests (Swift Testing), UI tests (XCTest) on a macOS runner |
-| 🚀 **Deploy** | fastlane: archive, sign (API or match), upload to TestFlight, submit for App Review |
+| 🚀 **Deploy** | fastlane: archive, sign, upload to TestFlight, submit for App Review |
 | 🖼️ **Screenshots** | UI test captures iPhone 6.9" + iPad 13" per language, uploads to App Store Connect |
 | 📝 **Metadata** | App Store texts in git (`fastlane/metadata`), length checks, upload from Linux |
 | 🤖 **AI ready, any agent** | `AGENTS.md` + 10 portable skills (Agent Skills format) for Codex, Copilot, Cursor, Gemini, Claude and others |
@@ -76,8 +76,8 @@ the App Store Connect app, it walks you through field by field.
 
 ## Workflows
 
-Lint, Build & test, TestFlight, Submit for App Review, App Store metadata, Screenshots and
-Signing setup (match). Nothing runs on push by default because macOS minutes cost money on
+Lint, Build & test, TestFlight, Submit for App Review, App Store metadata and Screenshots.
+Nothing runs on push by default because macOS minutes cost money on
 private repos: start them from the Actions tab, or push a `v*` tag for TestFlight.
 [Docs/CI.md](Docs/CI.md) lists the runners and shows how to turn on `pull_request` for Lint.
 
@@ -135,9 +135,9 @@ More at [3.14 Studio](https://314studio.app).
 
 - To write code: any editor, Bash, Git (on Windows: WSL or Git Bash). Ruby 3.4 + Bundler only to run fastlane yourself.
 - To ship: a paid Apple Developer Program membership.
-- A Mac is optional: with one, every script also runs locally (Xcode 27, `brew install xcodegen swiftlint`).
+- A Mac is optional: with one, every script also runs locally (Xcode 27, `brew install xcodegen`).
 
 ## License
 
 [MIT](LICENSE). Not affiliated with or endorsed by Apple. iOS, Xcode, TestFlight and App Store are
-trademarks of Apple Inc.
+trademarks of Apple Inc. The sample app icon is the 🎩 from Noto Color Emoji ([SIL OFL 1.1](https://github.com/googlefonts/noto-emoji)).

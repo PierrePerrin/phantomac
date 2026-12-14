@@ -6,7 +6,6 @@
 #   upload_screenshots upload dist/asc-upload screenshots                   (any OS)
 #   apple_setup        onboarding: bundle ID, app check, certificate,        (any OS, once)
 #                      App Store profile, GitHub secrets
-#   match_bootstrap    create the certificate + profile in your match repo  (macOS, once)
 #
 # Settings: app.env. Credentials: environment variables (GitHub secrets), see Docs/SETUP.md.
 require "base64"
@@ -69,38 +68,26 @@ platform :ios do
     UI.user_error!("Set APP_TEAM_ID in app.env before signing.") if team.empty?
     setup_ci if ENV["CI"]
 
-    if ENV["SIGNING_MODE"] == "match"
-      match(
-        type: "appstore",
-        readonly: true,
-        app_identifier: BUNDLE_ID,
-        team_id: team,
-        api_key: api_key,
-        git_url: ENV.fetch("MATCH_GIT_URL")
-      )
-      ENV["sigh_#{BUNDLE_ID}_appstore_profile-name"]
-    else
-      %w[DIST_CERT_P12_BASE64 DIST_CERT_PASSWORD].each do |name|
-        UI.user_error!("Missing secret #{name} (Docs/SETUP.md)") if ENV[name].to_s.empty?
-      end
-      p12 = File.join(Dir.tmpdir, "distribution.p12")
-      File.binwrite(p12, Base64.decode64(ENV["DIST_CERT_P12_BASE64"]))
-      import_certificate(
-        certificate_path: p12,
-        certificate_password: ENV["DIST_CERT_PASSWORD"],
-        keychain_name: ENV["CI"] ? "fastlane_tmp_keychain" : "login",
-        keychain_password: ENV["CI"] ? "" : nil
-      )
-      File.delete(p12)
-      # Downloads the App Store profile for the bundle ID, or creates one, through the API.
-      get_provisioning_profile(
-        api_key: api_key,
-        app_identifier: BUNDLE_ID,
-        team_id: team,
-        output_path: File.join(ROOT, "build")
-      )
-      lane_context[SharedValues::SIGH_NAME]
+    %w[DIST_CERT_P12_BASE64 DIST_CERT_PASSWORD].each do |name|
+      UI.user_error!("Missing secret #{name} (Docs/SETUP.md)") if ENV[name].to_s.empty?
     end
+    p12 = File.join(Dir.tmpdir, "distribution.p12")
+    File.binwrite(p12, Base64.decode64(ENV["DIST_CERT_P12_BASE64"]))
+    import_certificate(
+      certificate_path: p12,
+      certificate_password: ENV["DIST_CERT_PASSWORD"],
+      keychain_name: ENV["CI"] ? "fastlane_tmp_keychain" : "login",
+      keychain_password: ENV["CI"] ? "" : nil
+    )
+    File.delete(p12)
+    # Downloads the App Store profile for the bundle ID, or creates one, through the API.
+    get_provisioning_profile(
+      api_key: api_key,
+      app_identifier: BUNDLE_ID,
+      team_id: team,
+      output_path: File.join(ROOT, "build")
+    )
+    lane_context[SharedValues::SIGH_NAME]
   end
 
   desc "Archive, sign and upload a build to TestFlight"
@@ -216,62 +203,58 @@ platform :ios do
                 "platform iOS, name \"#{name}\", bundle ID #{BUNDLE_ID}, any SKU. Then run apple_setup again."
     end
 
-    if ENV["SIGNING_MODE"] == "match"
-      report << "• SIGNING_MODE=match: run the \"Signing setup (fastlane match)\" workflow for the certificate and profile"
+    # 3. Apple Distribution certificate, made from a key that never leaves signing/.
+    signing = File.join(ROOT, "signing")
+    FileUtils.mkdir_p(signing)
+    pem = File.join(signing, "distribution.pem")
+    certificate = nil
+    if File.exist?(File.join(signing, "distribution.p12")) && File.exist?(pem)
+      serial = OpenSSL::X509::Certificate.new(File.read(pem)).serial.to_s(16).upcase
+      certificate = Spaceship::ConnectAPI::Certificate.all(filter: { certificateType: "DISTRIBUTION" })
+                                                     .find { |cert| cert.serial_number.to_s.upcase == serial }
+      UI.user_error!("signing/distribution.p12 is not an active Apple Distribution certificate of this team. Delete signing/ and run again.") unless certificate
+      report << "✓ Using the certificate in signing/distribution.p12"
     else
-      # 3. Apple Distribution certificate, made from a key that never leaves signing/.
-      signing = File.join(ROOT, "signing")
-      FileUtils.mkdir_p(signing)
-      pem = File.join(signing, "distribution.pem")
-      certificate = nil
-      if File.exist?(File.join(signing, "distribution.p12")) && File.exist?(pem)
-        serial = OpenSSL::X509::Certificate.new(File.read(pem)).serial.to_s(16).upcase
-        certificate = Spaceship::ConnectAPI::Certificate.all(filter: { certificateType: "DISTRIBUTION" })
-                                                       .find { |cert| cert.serial_number.to_s.upcase == serial }
-        UI.user_error!("signing/distribution.p12 is not an active Apple Distribution certificate of this team. Delete signing/ and run again.") unless certificate
-        report << "✓ Using the certificate in signing/distribution.p12"
-      else
-        key = OpenSSL::PKey::RSA.new(2048)
-        key_file = File.join(signing, "distribution.key")
-        File.write(key_file, key.to_pem)
-        File.chmod(0o600, key_file)
-        csr = OpenSSL::X509::Request.new
-        csr.version = 0
-        csr.subject = OpenSSL::X509::Name.new([["CN", name, OpenSSL::ASN1::UTF8STRING]])
-        csr.public_key = key.public_key
-        csr.sign(key, OpenSSL::Digest.new("SHA256"))
-        begin
-          certificate = Spaceship::ConnectAPI::Certificate.create(certificate_type: "DISTRIBUTION", csr_content: csr.to_pem)
-        rescue StandardError => e
-          UI.user_error!("Apple refused a new distribution certificate (#{e.message}). Teams can hold only a few: " \
-                         "revoke an unused one at https://developer.apple.com/account/resources/certificates/list and run again.")
-        end
-        cer = File.join(signing, "distribution.cer")
-        File.binwrite(cer, Base64.decode64(certificate.certificate_content))
-        sh("bash", File.join(ROOT, "scripts", "make_certificate.sh"), "p12", cer)
-        report << "✓ Created Apple Distribution certificate #{certificate.serial_number} (signing/distribution.p12)"
+      key = OpenSSL::PKey::RSA.new(2048)
+      key_file = File.join(signing, "distribution.key")
+      File.write(key_file, key.to_pem)
+      File.chmod(0o600, key_file)
+      csr = OpenSSL::X509::Request.new
+      csr.version = 0
+      csr.subject = OpenSSL::X509::Name.new([["CN", name, OpenSSL::ASN1::UTF8STRING]])
+      csr.public_key = key.public_key
+      csr.sign(key, OpenSSL::Digest.new("SHA256"))
+      begin
+        certificate = Spaceship::ConnectAPI::Certificate.create(certificate_type: "DISTRIBUTION", csr_content: csr.to_pem)
+      rescue StandardError => e
+        UI.user_error!("Apple refused a new distribution certificate (#{e.message}). Teams can hold only a few: " \
+                       "revoke an unused one at https://developer.apple.com/account/resources/certificates/list and run again.")
       end
+      cer = File.join(signing, "distribution.cer")
+      File.binwrite(cer, Base64.decode64(certificate.certificate_content))
+      sh("bash", File.join(ROOT, "scripts", "make_certificate.sh"), "p12", cer)
+      report << "✓ Created Apple Distribution certificate #{certificate.serial_number} (signing/distribution.p12)"
+    end
 
-      # 4. App Store provisioning profile for the bundle ID and that certificate.
-      profiles = Spaceship::ConnectAPI::Profile.all(
-        filter: { profileType: "IOS_APP_STORE" },
-        includes: "bundleId,certificates"
+    # 4. App Store provisioning profile for the bundle ID and that certificate.
+    profiles = Spaceship::ConnectAPI::Profile.all(
+      filter: { profileType: "IOS_APP_STORE" },
+      includes: "bundleId,certificates"
+    )
+    profile = profiles.find do |item|
+      item.bundle_id&.identifier == BUNDLE_ID && item.profile_state == "ACTIVE" &&
+        Array(item.certificates).map(&:id).include?(certificate.id)
+    end
+    if profile
+      report << "✓ App Store profile \"#{profile.name}\" exists"
+    else
+      profile = Spaceship::ConnectAPI::Profile.create(
+        name: "#{name} App Store #{Time.now.strftime('%Y-%m-%d')}",
+        profile_type: "IOS_APP_STORE",
+        bundle_id_id: bundle.id,
+        certificate_ids: [certificate.id]
       )
-      profile = profiles.find do |item|
-        item.bundle_id&.identifier == BUNDLE_ID && item.profile_state == "ACTIVE" &&
-          Array(item.certificates).map(&:id).include?(certificate.id)
-      end
-      if profile
-        report << "✓ App Store profile \"#{profile.name}\" exists"
-      else
-        profile = Spaceship::ConnectAPI::Profile.create(
-          name: "#{name} App Store #{Time.now.strftime('%Y-%m-%d')}",
-          profile_type: "IOS_APP_STORE",
-          bundle_id_id: bundle.id,
-          certificate_ids: [certificate.id]
-        )
-        report << "✓ Created App Store profile \"#{profile.name}\""
-      end
+      report << "✓ Created App Store profile \"#{profile.name}\""
     end
 
     # 5. GitHub secrets
@@ -282,7 +265,7 @@ platform :ios do
     }
     p12_file = File.join(ROOT, "signing", "distribution.p12")
     password_file = File.join(ROOT, "signing", "distribution.p12.password")
-    if ENV["SIGNING_MODE"] != "match" && File.exist?(p12_file) && File.exist?(password_file)
+    if File.exist?(p12_file) && File.exist?(password_file)
       secrets["DIST_CERT_P12_BASE64"] = Base64.strict_encode64(File.binread(p12_file))
       secrets["DIST_CERT_PASSWORD"] = File.read(password_file).strip
     end
@@ -300,18 +283,5 @@ platform :ios do
     UI.header("Apple setup")
     report.each { |line| UI.message(line) }
     UI.important("Keep signing/ private (it is git-ignored). Delete it once the secrets are stored, or back it up.")
-  end
-
-  desc "Create the distribution certificate and App Store profile in the match repo (once)"
-  lane :match_bootstrap do
-    setup_ci if ENV["CI"]
-    match(
-      type: "appstore",
-      readonly: false,
-      app_identifier: BUNDLE_ID,
-      team_id: ENV.fetch("APP_TEAM_ID"),
-      api_key: asc_key,
-      git_url: ENV.fetch("MATCH_GIT_URL")
-    )
   end
 end

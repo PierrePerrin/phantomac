@@ -35,7 +35,6 @@ check APP_DISPLAY_NAME '^.{1,30}$' "1 to 30 characters"
 check APP_BUNDLE_ID '^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$' "reverse-DNS, like com.yourname.app"
 check APP_VERSION '^[0-9]+\.[0-9]+\.[0-9]+$' "semver, like 1.0.0"
 check IOS_DEPLOYMENT_TARGET '^[0-9]+\.[0-9]+$' "like 26.0"
-check SIGNING_MODE '^(api|match)$' "api or match"
 
 team="$(value APP_TEAM_ID)"
 if [[ -z "${team}" ]]; then

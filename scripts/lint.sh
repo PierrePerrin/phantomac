@@ -21,31 +21,33 @@ done
 failures=0
 step() { echo; echo "== $*"; }
 
-# SwiftLint: the installed one, else a Linux build downloaded into .tools/.
+# SwiftLint: SWIFTLINT_VERSION from app.env, downloaded into .tools/ (macOS or Linux build),
+# so every machine and CI lint alike. With SWIFTLINT_VERSION empty, the installed one wins.
 swiftlint_bin() {
-  if command -v swiftlint >/dev/null 2>&1; then
+  if [[ -z "${SWIFTLINT_VERSION:-}" ]] && command -v swiftlint >/dev/null 2>&1; then
     command -v swiftlint
     return
   fi
-  if is_macos; then
-    echo "SwiftLint is not installed: brew install swiftlint" >&2
-    return 1
-  fi
   local dir="${REPO_ROOT}/.tools/swiftlint-${SWIFTLINT_VERSION:-latest}"
-  # swiftlint-static needs no Swift toolchain; the few rules that need SourceKit are skipped
-  # on Linux (they still run on macOS).
-  if [[ ! -x "${dir}/swiftlint-static" ]]; then
-    local url="https://github.com/realm/SwiftLint/releases/latest/download/swiftlint_linux_amd64.zip"
+  # Linux: swiftlint-static needs no Swift toolchain; the few rules that need SourceKit are
+  # skipped there (they still run on macOS).
+  local asset="swiftlint_linux_amd64.zip" binary="swiftlint-static"
+  if is_macos; then
+    asset="portable_swiftlint.zip" binary="swiftlint"
+  elif [[ "$(uname -m)" == "aarch64" || "$(uname -m)" == "arm64" ]]; then
+    asset="swiftlint_linux_arm64.zip"
+  fi
+  if [[ ! -x "${dir}/${binary}" ]]; then
+    local url="https://github.com/realm/SwiftLint/releases/latest/download/${asset}"
     if [[ -n "${SWIFTLINT_VERSION:-}" ]]; then
-      url="https://github.com/realm/SwiftLint/releases/download/${SWIFTLINT_VERSION}/swiftlint_linux_amd64.zip"
+      url="https://github.com/realm/SwiftLint/releases/download/${SWIFTLINT_VERSION}/${asset}"
     fi
-    [[ "$(uname -m)" == "aarch64" || "$(uname -m)" == "arm64" ]] && url="${url/amd64/arm64}"
-    echo "Downloading SwiftLint ${SWIFTLINT_VERSION:-latest} for Linux..." >&2
+    echo "Downloading SwiftLint ${SWIFTLINT_VERSION:-latest}..." >&2
     mkdir -p "${dir}"
     curl -fsSL "${url}" -o "${dir}/swiftlint.zip"
     (cd "${dir}" && unzip -oq swiftlint.zip && rm swiftlint.zip && chmod +x swiftlint*)
   fi
-  echo "${dir}/swiftlint-static"
+  echo "${dir}/${binary}"
 }
 
 step "SwiftLint (strict)"

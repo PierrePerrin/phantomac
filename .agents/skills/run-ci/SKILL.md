@@ -18,7 +18,6 @@ count against limits on public ones). Lint locally first; it's free.
 | `app-store.yml` | Linux | submit a TestFlight build for review | `build_number`, `automatic_release` |
 | `metadata.yml` | Linux | upload fastlane/metadata | none |
 | `screenshots.yml` | macOS + Linux | capture, optionally upload | `devices`, `languages`, `upload` |
-| `match-bootstrap.yml` | macOS | create match certificate/profile (once) | none |
 
 The macOS runner label is `xcode-27` unless the repository variable `MACOS_RUNNER` says
 otherwise.

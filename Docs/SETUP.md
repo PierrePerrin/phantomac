@@ -68,10 +68,6 @@ it reuses what exists. The manual route follows.
 
 ## 5b. Distribution certificate by hand
 
-Pick a mode with `SIGNING_MODE` in `app.env`.
-
-### `api` (default): one certificate in a secret
-
 No Keychain Access needed; `openssl` does it:
 
 ```sh
@@ -85,20 +81,6 @@ scripts/make_certificate.sh p12 signing/distribution.cer
 The TestFlight lane then downloads (or creates) the App Store provisioning profile through the
 API on every run. Keep `signing/distribution.key` safe or delete `signing/` once the secrets
 are stored: the secret holds a copy.
-
-### `match`: certificates in an encrypted git repo
-
-Better when several apps or people share one team. Create an empty **private** repository,
-then:
-
-| Secret | Value |
-|---|---|
-| `MATCH_GIT_URL` | `https://github.com/you/certificates.git` |
-| `MATCH_PASSWORD` | a strong passphrase (encrypts the repo's contents) |
-| `MATCH_GIT_BASIC_AUTHORIZATION` | `echo -n "your-user:<token with access to that repo>" \| base64` |
-
-Run the **Signing setup (fastlane match)** workflow once. It creates the certificate and profile
-and pushes them, encrypted, to that repo.
 
 ## 6. App Store texts
 
@@ -114,11 +96,10 @@ API can't: App Privacy, age rating, pricing and availability.
 
 ## Secrets summary
 
-| Secret | Needed by | Mode |
-|---|---|---|
-| `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8_BASE64` | TestFlight, App Review, Metadata, Screenshots upload | all |
-| `DIST_CERT_P12_BASE64`, `DIST_CERT_PASSWORD` | TestFlight | `api` |
-| `MATCH_GIT_URL`, `MATCH_PASSWORD`, `MATCH_GIT_BASIC_AUTHORIZATION` | TestFlight, match setup | `match` |
+| Secret | Needed by |
+|---|---|
+| `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8_BASE64` | TestFlight, App Review, Metadata, Screenshots upload |
+| `DIST_CERT_P12_BASE64`, `DIST_CERT_PASSWORD` | TestFlight |
 
 Optional repository **variable** `MACOS_RUNNER`: the macOS runner label (default `xcode-27`).
 

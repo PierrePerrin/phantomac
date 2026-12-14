@@ -39,7 +39,7 @@ jobs:
 
       - name: Install tools
         run: |
-          brew install xcodegen swiftlint || true
+          which xcodegen || brew install xcodegen
           which xcpretty || gem install xcpretty --no-document
 
       - name: Lint
