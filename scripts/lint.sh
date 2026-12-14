@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Every check that needs no Mac: SwiftLint (strict), app.env, agent skill copies, committed
-# secrets and App Store metadata limits. Runs on Linux, macOS, Windows (WSL), Codespaces.
+# Every check that needs no Mac: SwiftLint (strict), app.env, committed secrets and
+# App Store metadata limits. Runs on Linux, macOS, Windows (WSL), Codespaces.
 #   scripts/lint.sh            # all checks
 #   scripts/lint.sh --fix      # let SwiftLint correct what it can first
 #   scripts/lint.sh --release  # also fail on TODO placeholders in fastlane/metadata
@@ -59,9 +59,6 @@ fi
 
 step "app.env"
 python3 scripts/check_config.py || failures=$((failures + 1))
-
-step "Agent skills"
-python3 scripts/sync_skills.py --check || failures=$((failures + 1))
 
 step "Secrets"
 scripts/check_no_secrets.sh || failures=$((failures + 1))

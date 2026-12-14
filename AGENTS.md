@@ -7,9 +7,8 @@ Gemini, Claude, Antigravity, Aider...). Read it before changing anything.
 
 **Skills** are step-by-step recipes in the open Agent Skills format: `.agents/skills/<name>/SKILL.md`.
 When a task matches a skill below, open its `SKILL.md` and follow it, even if your tool does
-not load skills by itself. Edit skills only in `.agents/skills/`, then run
-`python3 scripts/sync_skills.py`: it copies them to `.claude/skills/` and `.github/skills/` for
-the tools that look there (lint fails when the copies differ).
+not load skills by itself. `.claude/skills` is a symlink to `.agents/skills` (Claude Code and
+Copilot look there), so there is one copy: edit `.agents/skills/`.
 
 **First run:** if `app.env` still has `APP_BUNDLE_ID=com.example...`, this is a fresh copy of
 the template. Offer the **onboarding** skill before anything else.
@@ -36,7 +35,7 @@ You are probably **not on a Mac**. Check with `uname -s`:
 | `fastlane/` | `Fastfile` lanes (TestFlight, review, metadata, screenshots), `metadata/` App Store texts |
 | `.github/workflows/` | Lint, Build & test, TestFlight, Submit for App Review, Metadata, Screenshots, match setup |
 | `Docs/` | `SETUP.md` (accounts, secrets, signing), `CI.md` (workflows, costs), `RELEASES.md` |
-| `.agents/skills/` | Agent skills (source); `.claude/skills/` and `.github/skills/` are generated copies |
+| `.agents/skills/` | Agent skills (`.claude/skills` is a symlink to it) |
 
 ## Rules
 
@@ -78,7 +77,6 @@ scripts/test.sh [unit|ui|all]   # macOS: run tests on a simulator
 scripts/screenshots.sh          # macOS: App Store screenshots into dist/asc-upload
 scripts/bump_version.sh patch   # any OS: 1.0.0 -> 1.0.1 in app.env
 python3 scripts/rename_app.py NewName   # any OS: rename the target everywhere
-python3 scripts/sync_skills.py          # any OS: copy .agents/skills to the other agents' folders
 bundle exec fastlane apple_setup        # any OS: bundle ID, certificate, profile, secrets (onboarding)
 ```
 

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src=".github/assets/phantomac-mark-transparent.svg" width="160" alt="Phantomac logo: a top hat over a domino mask">
+  <img src=".github/assets/phantomac-logo-512.png" width="160" alt="Phantomac logo: a top hat over a domino mask">
 </p>
 
 <h1 align="center">🎩 Phantomac</h1>
@@ -97,12 +97,13 @@ in the open [Agent Skills](https://agentskills.io) format (a folder with a `SKIL
 |---|---|---|
 | Codex | `AGENTS.md` | `.agents/skills/` |
 | Cursor, Aider, Zed, Jules and other `AGENTS.md` readers | `AGENTS.md` | `.agents/skills/`, through the skill list in `AGENTS.md` |
-| GitHub Copilot | `AGENTS.md`, `.github/copilot-instructions.md` | `.github/skills/` |
 | Gemini CLI, Antigravity | `GEMINI.md` → `AGENTS.md` | `.agents/skills/` |
+| GitHub Copilot | `AGENTS.md`, `.github/copilot-instructions.md` | `.claude/skills/` |
 | Claude Code | `CLAUDE.md` → `AGENTS.md` | `.claude/skills/` |
 
-`.github/skills/` and `.claude/skills/` are copies made by `python3 scripts/sync_skills.py`
-(copies rather than symlinks, so Windows checkouts work); `scripts/lint.sh` fails if they drift.
+There is one copy of each skill: `.claude/skills` is a symlink to `.agents/skills`. On Windows,
+clone with symlinks on (`git clone -c core.symlinks=true ...`, Developer Mode enabled), or the
+link arrives as a plain text file and Claude Code and Copilot won't see the skills.
 
 `onboarding` · `rename-app` · `add-feature` · `add-file-to-project` · `lint` · `run-ci` ·
 `release` · `metadata` · `screenshots` · `localize` · `setup-signing`
@@ -121,9 +122,22 @@ HelloWorldUITests/      UI tests + ScreenshotTests
 fastlane/               Fastfile lanes + App Store metadata
 scripts/                lint, build, test, screenshots, release helpers
 .github/workflows/      CI
-.agents/skills/         agent skills (copied to .claude/ and .github/skills)
+.agents/skills/         agent skills (.claude/skills links here)
 Docs/                   SETUP, CI, RELEASES
 ```
+
+## Made with it
+
+Phantomac comes out of the tooling behind these apps, all built and shipped from GitHub Actions
+by one developer:
+
+| | App | |
+|---|---|---|
+| 🌐 | **[Vysio](https://vysio.app)** | A desktop-class browser for iPad and iPhone |
+| 📂 | **[Drowp](https://drowp.app)** | Your files, sorted by day and kind ([App Store](https://apps.apple.com/us/app/drowp-your-files-sorted/id6843018556)) |
+| ✨ | **[Pulse](https://pulsecleaner.app)** | An honest photo cleaner that works on device |
+
+More at [3.14 Studio](https://314studio.app).
 
 ## Requirements
 
