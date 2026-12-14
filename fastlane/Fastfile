@@ -4,10 +4,15 @@
 #   submit             send a TestFlight build to App Review                (any OS)
 #   metadata           upload fastlane/metadata texts to App Store Connect  (any OS)
 #   upload_screenshots upload dist/asc-upload screenshots                   (any OS)
+#   apple_setup        onboarding: bundle ID, app check, certificate,        (any OS, once)
+#                      App Store profile, GitHub secrets
 #   match_bootstrap    create the certificate + profile in your match repo  (macOS, once)
 #
 # Settings: app.env. Credentials: environment variables (GitHub secrets), see Docs/SETUP.md.
 require "base64"
+require "fileutils"
+require "open3"
+require "openssl"
 require "tmpdir"
 
 default_platform(:ios)
@@ -26,8 +31,14 @@ PROJECT = File.join(ROOT, "#{APP_TARGET}.xcodeproj")
 METADATA = File.join(ROOT, "fastlane", "metadata")
 
 platform :ios do
-  # App Store Connect API key from ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_P8_BASE64.
+  # App Store Connect API key from ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_P8_BASE64 (CI), or
+  # ASC_KEY_PATH, the downloaded AuthKey_XXXX.p8 file (on your machine).
   private_lane :asc_key do
+    key_path = ENV["ASC_KEY_PATH"].to_s
+    if !key_path.empty? && ENV["ASC_KEY_P8_BASE64"].to_s.empty?
+      UI.user_error!("ASC_KEY_PATH #{key_path} does not exist") unless File.exist?(key_path)
+      ENV["ASC_KEY_P8_BASE64"] = Base64.strict_encode64(File.read(key_path))
+    end
     missing = %w[ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8_BASE64].select { |name| ENV[name].to_s.strip.empty? }
     UI.user_error!("Missing App Store Connect API key secrets: #{missing.join(', ')} (Docs/SETUP.md)") unless missing.empty?
     app_store_connect_api_key(
@@ -184,6 +195,118 @@ platform :ios do
       force: true,
       run_precheck_before_submit: false
     )
+  end
+
+  desc "Onboarding: register the bundle ID, check the App Store Connect app, create the distribution certificate and App Store profile, set the GitHub secrets"
+  lane :apple_setup do |options|
+    asc_key
+    team = ENV["APP_TEAM_ID"].to_s
+    UI.user_error!("Set APP_TEAM_ID in app.env first.") if team.empty?
+    UI.user_error!("Set your own APP_BUNDLE_ID in app.env first.") if BUNDLE_ID.start_with?("com.example.")
+    name = ENV["APP_DISPLAY_NAME"]
+    report = []
+
+    # 1. Bundle ID
+    bundle = Spaceship::ConnectAPI::BundleId.find(BUNDLE_ID)
+    if bundle
+      report << "✓ Bundle ID #{BUNDLE_ID} is registered"
+    else
+      bundle = Spaceship::ConnectAPI::BundleId.create(name: name, platform: "IOS", identifier: BUNDLE_ID)
+      report << "✓ Registered bundle ID #{BUNDLE_ID}"
+    end
+
+    # 2. App record: the API can't create one, so check and explain.
+    if Spaceship::ConnectAPI::App.find(BUNDLE_ID)
+      report << "✓ App Store Connect app exists"
+    else
+      report << "✗ No App Store Connect app yet. Create it at https://appstoreconnect.apple.com/apps > + > New App: " \
+                "platform iOS, name \"#{name}\", bundle ID #{BUNDLE_ID}, any SKU. Then run apple_setup again."
+    end
+
+    if ENV["SIGNING_MODE"] == "match"
+      report << "• SIGNING_MODE=match: run the \"Signing setup (fastlane match)\" workflow for the certificate and profile"
+    else
+      # 3. Apple Distribution certificate, made from a key that never leaves signing/.
+      signing = File.join(ROOT, "signing")
+      FileUtils.mkdir_p(signing)
+      pem = File.join(signing, "distribution.pem")
+      certificate = nil
+      if File.exist?(File.join(signing, "distribution.p12")) && File.exist?(pem)
+        serial = OpenSSL::X509::Certificate.new(File.read(pem)).serial.to_s(16).upcase
+        certificate = Spaceship::ConnectAPI::Certificate.all(filter: { certificateType: "DISTRIBUTION" })
+                                                       .find { |cert| cert.serial_number.to_s.upcase == serial }
+        UI.user_error!("signing/distribution.p12 is not an active Apple Distribution certificate of this team. Delete signing/ and run again.") unless certificate
+        report << "✓ Using the certificate in signing/distribution.p12"
+      else
+        key = OpenSSL::PKey::RSA.new(2048)
+        key_file = File.join(signing, "distribution.key")
+        File.write(key_file, key.to_pem)
+        File.chmod(0o600, key_file)
+        csr = OpenSSL::X509::Request.new
+        csr.version = 0
+        csr.subject = OpenSSL::X509::Name.new([["CN", name, OpenSSL::ASN1::UTF8STRING]])
+        csr.public_key = key.public_key
+        csr.sign(key, OpenSSL::Digest.new("SHA256"))
+        begin
+          certificate = Spaceship::ConnectAPI::Certificate.create(certificate_type: "DISTRIBUTION", csr_content: csr.to_pem)
+        rescue StandardError => e
+          UI.user_error!("Apple refused a new distribution certificate (#{e.message}). Teams can hold only a few: " \
+                         "revoke an unused one at https://developer.apple.com/account/resources/certificates/list and run again.")
+        end
+        cer = File.join(signing, "distribution.cer")
+        File.binwrite(cer, Base64.decode64(certificate.certificate_content))
+        sh("bash", File.join(ROOT, "scripts", "make_certificate.sh"), "p12", cer)
+        report << "✓ Created Apple Distribution certificate #{certificate.serial_number} (signing/distribution.p12)"
+      end
+
+      # 4. App Store provisioning profile for the bundle ID and that certificate.
+      profiles = Spaceship::ConnectAPI::Profile.all(
+        filter: { profileType: "IOS_APP_STORE" },
+        includes: "bundleId,certificates"
+      )
+      profile = profiles.find do |item|
+        item.bundle_id&.identifier == BUNDLE_ID && item.profile_state == "ACTIVE" &&
+          Array(item.certificates).map(&:id).include?(certificate.id)
+      end
+      if profile
+        report << "✓ App Store profile \"#{profile.name}\" exists"
+      else
+        profile = Spaceship::ConnectAPI::Profile.create(
+          name: "#{name} App Store #{Time.now.strftime('%Y-%m-%d')}",
+          profile_type: "IOS_APP_STORE",
+          bundle_id_id: bundle.id,
+          certificate_ids: [certificate.id]
+        )
+        report << "✓ Created App Store profile \"#{profile.name}\""
+      end
+    end
+
+    # 5. GitHub secrets
+    secrets = {
+      "ASC_KEY_ID" => ENV["ASC_KEY_ID"],
+      "ASC_ISSUER_ID" => ENV["ASC_ISSUER_ID"],
+      "ASC_KEY_P8_BASE64" => ENV["ASC_KEY_P8_BASE64"].gsub(/\s/, "")
+    }
+    p12_file = File.join(ROOT, "signing", "distribution.p12")
+    password_file = File.join(ROOT, "signing", "distribution.p12.password")
+    if ENV["SIGNING_MODE"] != "match" && File.exist?(p12_file) && File.exist?(password_file)
+      secrets["DIST_CERT_P12_BASE64"] = Base64.strict_encode64(File.binread(p12_file))
+      secrets["DIST_CERT_PASSWORD"] = File.read(password_file).strip
+    end
+    if options[:set_secrets].to_s == "true"
+      secrets.each do |secret, value|
+        Open3.capture2e("gh", "secret", "set", secret, stdin_data: value).then do |output, status|
+          UI.user_error!("gh secret set #{secret} failed: #{output}") unless status.success?
+        end
+      end
+      report << "✓ Set GitHub secrets: #{secrets.keys.join(', ')}"
+    else
+      report << "• GitHub secrets to set (run again with set_secrets:true to let gh do it): #{secrets.keys.join(', ')}"
+    end
+
+    UI.header("Apple setup")
+    report.each { |line| UI.message(line) }
+    UI.important("Keep signing/ private (it is git-ignored). Delete it once the secrets are stored, or back it up.")
   end
 
   desc "Create the distribution certificate and App Store profile in the match repo (once)"

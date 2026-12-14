@@ -6,8 +6,11 @@
 #       2. upload the .certSigningRequest at developer.apple.com > Certificates > + > Apple Distribution
 #       3. download the certificate (distribution.cer) into signing/
 #   scripts/make_certificate.sh p12 signing/distribution.cer
-#       4. writes signing/distribution.p12 with a new random password and prints the two
-#          GitHub secrets to set (DIST_CERT_P12_BASE64, DIST_CERT_PASSWORD)
+#       4. writes signing/distribution.p12 with a new random password (also saved in
+#          signing/distribution.p12.password) and prints the two GitHub secrets to set
+#          (DIST_CERT_P12_BASE64, DIST_CERT_PASSWORD)
+#
+# `bundle exec fastlane apple_setup` does steps 1 to 4 through the App Store Connect API.
 #
 # signing/ is git-ignored. Delete it once the secrets are stored (or keep it somewhere safe).
 set -euo pipefail
@@ -41,10 +44,12 @@ case "${1:-}" in
       -inkey signing/distribution.key -in signing/distribution.pem \
       -out signing/distribution.p12 -passout "pass:${password}"
     chmod 600 signing/distribution.p12
+    printf '%s' "${password}" > signing/distribution.p12.password
+    chmod 600 signing/distribution.p12.password
     echo "Created signing/distribution.p12. Store it as GitHub secrets:"
     echo
     echo "  base64 < signing/distribution.p12 | tr -d '\n' | gh secret set DIST_CERT_P12_BASE64"
-    echo "  gh secret set DIST_CERT_PASSWORD --body '${password}'"
+    echo "  gh secret set DIST_CERT_PASSWORD < signing/distribution.p12.password"
     echo
     echo "(or paste them in GitHub > Settings > Secrets and variables > Actions)."
     ;;
