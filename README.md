@@ -38,7 +38,14 @@ take the App Store screenshots, sign and upload.
 ## Quick start
 
 **With a coding agent:** use this template, open your copy in your agent of choice and say
-*"onboard me"*. It follows [the onboarding skill](.agents/skills/onboarding/SKILL.md): asks for
+*"onboard me"*. With Claude Code, start it straight from the repo folder:
+
+```sh
+claude "/onboarding"
+```
+
+(or type `/onboarding` in a running session). Any other agent: ask it to *"follow
+.agents/skills/onboarding/SKILL.md"*. It follows [the onboarding skill](.agents/skills/onboarding/SKILL.md): asks for
 your app's name and bundle ID, renames everything, then (with an App Store Connect API key)
 registers the bundle ID, creates the distribution certificate and App Store provisioning
 profile, and sets the GitHub secrets. The one thing Apple keeps for the website, creating

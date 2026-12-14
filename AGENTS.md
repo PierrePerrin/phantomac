@@ -11,7 +11,8 @@ not load skills by itself. `.claude/skills` is a symlink to `.agents/skills` (Cl
 Copilot look there), so there is one copy: edit `.agents/skills/`.
 
 **First run:** if `app.env` still has `APP_BUNDLE_ID=com.example...`, this is a fresh copy of
-the template. Offer the **onboarding** skill before anything else.
+the template. Offer the **onboarding** skill before anything else (Claude Code users can
+start it with `claude "/onboarding"`).
 
 ## Where you are
 
