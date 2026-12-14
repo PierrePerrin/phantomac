@@ -1,0 +1,45 @@
+name: App Store metadata
+
+# Uploads the texts in fastlane/metadata (name, subtitle, description, keywords, What's New,
+# URLs, review contact) to the App Store version APP_VERSION. Runs on Linux.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: metadata
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    name: Upload metadata
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+      FASTLANE_SKIP_UPDATE_CHECK: "1"
+      FASTLANE_HIDE_GITHUB_ISSUES: "1"
+      FASTLANE_OPT_OUT_USAGE: "1"
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Load app.env
+        uses: ./.github/actions/load-config
+
+      - name: Check the texts
+        run: |
+          python3 scripts/check_config.py --release
+          python3 scripts/validate_metadata.py --for-upload
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - name: Upload
+        run: bundle exec fastlane metadata
