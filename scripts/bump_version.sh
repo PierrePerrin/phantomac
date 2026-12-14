@@ -17,4 +17,4 @@ esac
 
 sed -i.bak -E "s/^APP_VERSION=.*/APP_VERSION=${next}/" app.env && rm -f app.env.bak
 echo "APP_VERSION ${current} -> ${next}"
-echo "Write the What's New in fastlane/metadata/<locale>/release_notes.txt, then tag v${next} to ship it."
+echo "Write the What's New in appstore/metadata/<locale>/release_notes.txt, then tag v${next} to ship it."

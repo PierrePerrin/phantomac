@@ -19,7 +19,7 @@ settings:
   base:
     DEVELOPMENT_TEAM: "${APP_TEAM_ID}"
     MARKETING_VERSION: "${APP_VERSION}"
-    # Release builds get their number at upload time (fastlane beta lane).
+    # Release builds get their number at upload time (scripts/testflight.sh).
     CURRENT_PROJECT_VERSION: "1"
     # Swift 6 language mode; code is on the main actor unless it says otherwise.
     SWIFT_VERSION: "6.0"
@@ -107,7 +107,7 @@ targets:
         SUPPORTS_MACCATALYST: NO
         SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: YES
         ENABLE_PREVIEWS: YES
-        # Automatic for Xcode users; the release lane switches the app target to manual signing.
+        # Automatic for Xcode users; scripts/testflight.sh switches the app target to manual signing.
         CODE_SIGN_STYLE: Automatic
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor

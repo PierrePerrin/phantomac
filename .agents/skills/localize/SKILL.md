@@ -27,7 +27,7 @@ Xcode adds keys it finds in code when it builds on a Mac; on Linux you add them 
 
 1. Add its code to `options.localizations` in `project.yml` (`de`, `es`, `ja`, `zh-Hans`...).
 2. Add a translation for every key in `Localizable.xcstrings`.
-3. App Store page: copy `fastlane/metadata/en-US/` to the store locale folder (`de-DE`,
+3. App Store page: copy `appstore/metadata/en-US/` to the store locale folder (`de-DE`,
    `es-ES`, `ja`, `zh-Hans`...) and translate each file within the limits (metadata skill).
 4. Screenshots in that language: add it to the Screenshots workflow `languages` input.
 5. `scripts/lint.sh`.

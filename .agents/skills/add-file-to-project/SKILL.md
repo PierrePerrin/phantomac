@@ -64,10 +64,11 @@ profile there if signing fails on a missing entitlement).
 
 Add a target in `project.yml` (`type: app-extension`, `platform: iOS`, its own source folder,
 bundle ID `${APP_BUNDLE_ID}.widget`), embed it from the app with
-`dependencies: - target: <Name>`, and add it to `.swiftlint.yml` `included`. Release signing
-handles the app target only: extend the `beta` lane in `fastlane/Fastfile` with a second
-`get_provisioning_profile` and a second
-`update_code_signing_settings` + `provisioningProfiles` entry for the extension's bundle ID.
+`dependencies: - target: <Name>`, and add it to `.swiftlint.yml` `included`. Register its
+bundle ID (`scripts/asc.sh bundle-ids create --identifier <id> --name <Name>`). Release signing
+handles the app target only: in `scripts/testflight.sh`, add `--match-extensions` to
+`asc signing fetch` and pass every fetched profile to `asc xcode signing plan` (one `--profile`
+each), so each target gets its own profile and the ExportOptions.plist lists them all.
 
 ## Check
 

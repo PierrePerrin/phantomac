@@ -15,9 +15,9 @@ scripts/rename_app.sh NoteBox --display-name "Note Box" --bundle-id com.me.noteb
   `HelloWorldApp.swift` -> `NoteBoxApp.swift`, `HelloWorldTests`...). Run it on a clean
   working tree so the diff is easy to review.
 - **Home Screen name**: only `APP_DISPLAY_NAME` in `app.env` (30 characters max).
-- **App Store name**: `fastlane/metadata/<locale>/name.txt`, separate from the display name.
+- **App Store name**: `appstore/metadata/<locale>/name.txt`, separate from the display name.
 - **Bundle ID**: `APP_BUNDLE_ID`. Changing it after the app exists on App Store Connect makes
-  a different app: register the new ID (`bundle exec fastlane apple_setup`) and create a new
+  a different app: register the new ID (`scripts/apple_setup.sh`) and create a new
   App Store Connect app. Test bundle IDs follow automatically (`<id>.tests`, `<id>.uitests`).
 
 Then:

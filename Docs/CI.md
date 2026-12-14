@@ -7,8 +7,8 @@ Every Mac-only step runs on a GitHub-hosted macOS runner; everything else runs o
 | **Lint** (`lint.yml`) | ubuntu | manual | SwiftLint strict, secrets, app.env, metadata limits |
 | **Build & test** (`build.yml`) | macOS | manual | lint, generate project, compile app + tests, run unit/UI tests |
 | **TestFlight** (`testflight.yml`) | macOS | `v*` tag, manual | archive, sign, upload to TestFlight |
-| **Submit for App Review** (`app-store.yml`) | ubuntu | manual | submit a TestFlight build with fastlane/metadata |
-| **App Store metadata** (`metadata.yml`) | ubuntu | manual | upload fastlane/metadata |
+| **Submit for App Review** (`app-store.yml`) | ubuntu | manual | submit a TestFlight build to App Review |
+| **App Store metadata** (`metadata.yml`) | ubuntu | manual | upload appstore/metadata |
 | **Screenshots** (`screenshots.yml`) | macOS, then ubuntu | manual | capture on simulators, optionally upload |
 
 ## Why nothing runs on push (a config choice)

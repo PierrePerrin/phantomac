@@ -17,7 +17,7 @@ needs exists, so the TestFlight workflow can ship it. The user may already have 
 - Plain words. The user may never have shipped an app. One step at a time; wait for the answer.
 - You do the repo and terminal work. Apple's and GitHub's websites are the user's part.
 - Secrets (the .p8 key, passwords, .p12) never go in the chat or in a committed file.
-- If a step is blocked (enrollment pending, no Ruby), say what can still be done now, do it,
+- If a step is blocked (enrollment pending, no jq), say what can still be done now, do it,
   and tell the user exactly where to pick up later. Steps 1, 5 and 6 need no Apple membership.
 - Don't start GitHub workflows without a yes (macOS minutes cost money on private repos).
 - **Resuming**: run the checks in step 0 first; skip every step whose check already passes.
@@ -28,7 +28,7 @@ needs exists, so the TestFlight workflow can ship it. The user may already have 
 uname -s                                   # Darwin = a Mac; anything else is fine too
 scripts/check_config.sh --release          # what in app.env is still the example
 git remote -v                              # is this their own copy?
-command -v git gh ruby bundle              # tools on this machine
+command -v git gh jq openssl               # tools on this machine
 gh auth status 2>/dev/null && gh secret list 2>/dev/null   # secrets already set
 ls signing/ 2>/dev/null                    # certificate files from an earlier run
 ```
@@ -38,18 +38,17 @@ step that isn't done.
 
 ## 1. Tools on this machine
 
-Ask: "Do you have Git, the GitHub CLI and Ruby installed?" (Check with the command above.)
+Ask: "Do you have Git, the GitHub CLI and jq installed?" (Check with the command above.)
 
 - **Already have them**: `gh auth status` must show them logged in; otherwise `gh auth login`.
-  Ruby must be 3.4+ (`ruby -v`); then run `bundle install` once.
 - **Not yet**:
-  - macOS: `brew install git gh ruby` (Homebrew: https://brew.sh).
-  - Linux / Codespaces: `sudo apt-get install -y git gh ruby-full` (or the distro's packages);
-    Codespaces already has git and gh.
-  - Windows: use WSL (`wsl --install`, then the Linux line) or Git Bash plus
-    https://cli.github.com and https://rubyinstaller.org.
-  - Without Ruby, everything still works except the automatic Apple setup (step 8): fall back
-    to the manual route in `Docs/SETUP.md` there.
+  - macOS: `brew install git gh jq` (Homebrew: https://brew.sh). openssl is built in.
+  - Linux / Codespaces: `sudo apt-get install -y git gh jq openssl` (or the distro's packages);
+    Codespaces already has git, gh and jq.
+  - Windows: use WSL (`wsl --install`, then the Linux line).
+
+The App Store Connect CLI (`asc`) needs no install: `scripts/asc.sh` downloads the version
+pinned in `app.env` on first use.
 
 ## 2. GitHub account and their own copy
 
@@ -110,7 +109,7 @@ ID for it?"
 scripts/rename_app.sh NoteBox --display-name "Note Box" --bundle-id com.janedoe.notebox --team-id ABCDE12345
 ```
 
-Leave out `--team-id` if step 4 is still pending. Then update `fastlane/metadata/*/name.txt`
+Leave out `--team-id` if step 4 is still pending. Then update `appstore/metadata/*/name.txt`
 (App Store name, unique on the store, can differ from the Home Screen name) and replace the
 sample description and `copyright.txt`. The README and LICENSE still describe Phantomac: offer
 to replace the README with a short one about their app (keep the commands they'll use), and
@@ -141,8 +140,8 @@ ID, the Issuer ID and the file's path. Not its contents.
 ## 8. Bundle ID, app record, certificate and profile (automatic)
 
 ```sh
-ASC_KEY_ID=XXXXXXXXXX ASC_ISSUER_ID=xxxxxxxx-... ASC_KEY_PATH=/path/AuthKey_XXXXXXXXXX.p8 \
-  bundle exec fastlane apple_setup
+export ASC_KEY_ID=XXXXXXXXXX ASC_ISSUER_ID=xxxxxxxx-... ASC_PRIVATE_KEY_PATH=/absolute/path/AuthKey_XXXXXXXXXX.p8
+scripts/apple_setup.sh
 ```
 
 It reuses whatever exists and reports one line per item. Safe to run again after each fix.
@@ -154,8 +153,8 @@ password?"** (Most people without a Mac don't.)
 - **Already have it**: copy it to `signing/distribution.p12`, put its password in
   `signing/distribution.p12.password`, and the certificate as PEM in `signing/distribution.pem`
   (`openssl pkcs12 -in signing/distribution.p12 -clcerts -nokeys -out signing/distribution.pem`,
-  add `-legacy` if OpenSSL 3 refuses). `apple_setup` then reuses it.
-- **Not yet / only on another Mac's keychain**: let `apple_setup` create one. Apple allows only
+  add `-legacy` if OpenSSL 3 refuses). `apple_setup.sh` then reuses it.
+- **Not yet / only on another Mac's keychain**: let `apple_setup.sh` create one. Apple allows only
   a few per team: if it refuses, the user revokes an unused one at
   https://developer.apple.com/account/resources/certificates/list (only if nothing else uses it).
 
@@ -169,18 +168,20 @@ Then read its report line by line:
   > **English (U.S.)**, Bundle ID **com.janedoe.notebox** (in the list now), SKU **notebox**
   > (anything), User Access **Full Access**. Click **Create**.
 
-  Then run `apple_setup` again.
-- **Certificate** and **App Store profile**: created or reused.
+  Then run `scripts/apple_setup.sh` again.
+- **Certificate** and **App Store profile**: created or reused. If it says the profile doesn't
+  include the certificate, the user deletes that profile at
+  https://developer.apple.com/account/resources/profiles/list and you run it again.
 
 ## 9. GitHub secrets
 
 Ask: "Shall I store the secrets in your GitHub repository with the GitHub CLI?"
 
-- **Yes** (gh logged in, step 1): `bundle exec fastlane apple_setup set_secrets:true` (same
-  variables as step 8). Check with `gh secret list`.
+- **Yes** (gh logged in, step 1): `scripts/apple_setup.sh --set-secrets` (same variables as
+  step 8). Check with `gh secret list`.
 - **No / no gh**: they add each at GitHub > the repo > **Settings** > **Secrets and
   variables** > **Actions** > **New repository secret**: `ASC_KEY_ID`, `ASC_ISSUER_ID`,
-  `ASC_KEY_P8_BASE64` (`base64 < AuthKey.p8 | tr -d '\n'`), `DIST_CERT_P12_BASE64`
+  `ASC_PRIVATE_KEY_B64` (`base64 < AuthKey.p8 | tr -d '\n'`), `DIST_CERT_P12_BASE64`
   (`base64 < signing/distribution.p12 | tr -d '\n'`), `DIST_CERT_PASSWORD` (contents of
   `signing/distribution.p12.password`). Give them the commands; they paste the output.
 
@@ -202,9 +203,10 @@ Only the website can do these. Ask which are done, then list the rest with links
 
 - **App Privacy** (App Store Connect > the app > App Privacy): the template collects nothing,
   so "Data Not Collected" until they add analytics or accounts.
-- **Age rating**, **Price** (Pricing and Availability), **Category** (App Information).
-- **Review contact**: fill `fastlane/metadata/review_information/`, remove the `TODO`s.
-- **Privacy policy URL** and **support URL** in `fastlane/metadata/<locale>/`.
+- **Age rating** and **Price** (Pricing and Availability). The category comes from
+  `appstore/metadata/primary_category.txt` (App Store metadata workflow).
+- **Review contact**: fill `appstore/metadata/review_information/`, remove the `TODO`s.
+- **Privacy policy URL** and **support URL** in `appstore/metadata/<locale>/`.
 - **Paid apps or in-app purchases** only: the Paid Apps Agreement, tax and bank info in
   **Business**.
 

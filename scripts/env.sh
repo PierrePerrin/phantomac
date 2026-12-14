@@ -31,7 +31,7 @@ require_macos() {
   fi
 }
 
-# xcpretty when installed, plain output otherwise.
+# xcbeautify when installed (brew install xcbeautify), plain output otherwise.
 pretty() {
-  if command -v xcpretty >/dev/null 2>&1; then xcpretty; else cat; fi
+  if command -v xcbeautify >/dev/null 2>&1; then xcbeautify; else cat; fi
 }

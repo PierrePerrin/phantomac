@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Checks fastlane/metadata against App Store Connect's length limits.
+# Checks appstore/metadata against App Store Connect's length limits.
 #   scripts/validate_metadata.sh               # limits; TODO placeholders are warnings
 #   scripts/validate_metadata.sh --for-upload  # TODO placeholders fail too (upload workflows)
 set -euo pipefail
-cd "$(dirname "$0")/../fastlane/metadata"
+cd "$(dirname "$0")/../appstore/metadata"
 
 FOR_UPLOAD=0
 [[ "${1:-}" == "--for-upload" ]] && FOR_UPLOAD=1

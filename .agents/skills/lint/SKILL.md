@@ -8,7 +8,7 @@ description: Run and fix the repository checks that need no Mac (SwiftLint stric
 ```sh
 scripts/lint.sh            # everything
 scripts/lint.sh --fix      # SwiftLint autocorrect first, then check
-scripts/lint.sh --release  # also fail on TODO placeholders in fastlane/metadata
+scripts/lint.sh --release  # also fail on TODO placeholders in appstore/metadata
 ```
 
 What it runs:

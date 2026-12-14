@@ -6,8 +6,8 @@
 #   scripts/screenshots.sh --devices iphone --languages en,fr
 #
 # Builds the <APP_TARGET>Screenshots scheme once, then runs ScreenshotTests on one simulator
-# per device family and language. The shots land in dist/asc-upload/<App Store locale>/
-# as <family>-NN-Scene.png, the layout `fastlane upload_screenshots` sends as is. 6.9" iPhone
+# per device family and language. The shots land in dist/screenshots/<family>/<App Store
+# locale>/NN-Scene.png, the layout `scripts/appstore.sh screenshots` uploads as is. 6.9" iPhone
 # and 13" iPad shots are already App Store sizes.
 set -euo pipefail
 source "$(dirname "$0")/env.sh"
@@ -39,7 +39,7 @@ for language in ${LANGUAGES//,/ }; do locales "${language}" >/dev/null; done
 scripts/generate.sh
 derived_data="build/ScreenshotDerivedData"
 rm -f "${derived_data}/Build/Products"/*.xctestrun
-rm -rf dist/asc-upload
+rm -rf dist/screenshots
 mkdir -p build
 echo "Building the ${APP_TARGET}Screenshots scheme..."
 xcodebuild build-for-testing \
@@ -70,19 +70,19 @@ for family in ${DEVICES//,/ }; do
     xcrun simctl bootstatus "${udid}" -b >/dev/null
     xcrun simctl status_bar "${udid}" override --time "9:41" --batteryState charged \
       --batteryLevel 100 --cellularBars 4 --wifiBars 3 >/dev/null 2>&1 || true
-    out="dist/asc-upload/${asc_locale}"
+    out="dist/screenshots/${family}/${asc_locale}"
     mkdir -p "${out}"
     echo "-- ${language}"
     # xcodebuild passes TEST_RUNNER_<NAME> on to the tests as <NAME>.
     TEST_RUNNER_SCREENSHOT_DIR="${REPO_ROOT}/${out}" \
-    TEST_RUNNER_SCREENSHOT_PREFIX="${family}-" \
+    TEST_RUNNER_SCREENSHOT_PREFIX="" \
     TEST_RUNNER_SCREENSHOT_LANG="${language}" \
       xcodebuild test-without-building \
         -xctestrun "${xctestrun}" \
         -destination "id=${udid}" \
         -resultBundlePath "build/Screenshots-${family}-${language}-$(date +%s).xcresult" \
         2>&1 | pretty
-    echo "   $(find "${out}" -name "${family}-*.png" | wc -l | tr -d ' ') screenshots in ${out}"
+    echo "   $(find "${out}" -name "*.png" | wc -l | tr -d ' ') screenshots in ${out}"
     xcrun simctl status_bar "${udid}" clear >/dev/null 2>&1 || true
     xcrun simctl shutdown "${udid}" >/dev/null 2>&1 || true
   done

@@ -13,15 +13,15 @@ needs the user's go-ahead.
 ```sh
 scripts/bump_version.sh patch    # or minor, major, or 1.4.0
 ```
-`APP_VERSION` in `app.env` is the only version. Build numbers are automatic: the TestFlight
-lane uses the highest build in App Store Connect + 1.
+`APP_VERSION` in `app.env` is the only version. Build numbers are automatic:
+`scripts/testflight.sh` uses the highest build in App Store Connect + 1.
 
 Bump right after a version goes to review, so new TestFlight builds carry the next version.
 
 ## 2. What's New
 
-Write `fastlane/metadata/<locale>/release_notes.txt` for every locale (max 4000 characters,
-plain text). The English one is also the TestFlight "What to Test". Remove the `TODO`.
+Write `appstore/metadata/<locale>/release_notes.txt` for every locale (max 4000 characters,
+plain text). Remove the `TODO`. The App Store metadata workflow uploads it.
 `scripts/lint.sh --release` must pass.
 
 ## 3. TestFlight

@@ -16,7 +16,7 @@ count against limits on public ones). Lint locally first; it's free.
 | `build.yml` | macOS | lint, compile app + tests, run tests | `tests`: none, unit, ui, all |
 | `testflight.yml` | macOS | archive, sign, upload (also on `v*` tags) | `build_number` |
 | `app-store.yml` | Linux | submit a TestFlight build for review | `build_number`, `automatic_release` |
-| `metadata.yml` | Linux | upload fastlane/metadata | none |
+| `metadata.yml` | Linux | upload appstore/metadata | none |
 | `screenshots.yml` | macOS + Linux | capture, optionally upload | `devices`, `languages`, `upload` |
 
 The macOS runner label is `xcode-27` unless the repository variable `MACOS_RUNNER` says

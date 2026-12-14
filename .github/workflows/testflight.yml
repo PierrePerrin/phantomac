@@ -1,6 +1,6 @@
 name: TestFlight
 
-# Archives, signs and uploads a build to TestFlight (fastlane beta lane).
+# Archives, signs and uploads a build to TestFlight (scripts/testflight.sh, with asc).
 # Starts when you push a version tag (git tag v1.0.0 && git push origin v1.0.0; the tag must
 # match APP_VERSION in app.env), or by hand from the Actions tab.
 # Needs the secrets in Docs/SETUP.md.
@@ -30,12 +30,9 @@ jobs:
     env:
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-      ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+      ASC_PRIVATE_KEY_B64: ${{ secrets.ASC_PRIVATE_KEY_B64 }}
       DIST_CERT_P12_BASE64: ${{ secrets.DIST_CERT_P12_BASE64 }}
       DIST_CERT_PASSWORD: ${{ secrets.DIST_CERT_PASSWORD }}
-      FASTLANE_SKIP_UPDATE_CHECK: "1"
-      FASTLANE_HIDE_GITHUB_ISSUES: "1"
-      FASTLANE_OPT_OUT_USAGE: "1"
     steps:
       - uses: actions/checkout@v5
 
@@ -56,17 +53,15 @@ jobs:
       - name: Show Xcode
         run: xcodebuild -version && sw_vers -productVersion
 
-      - name: Install XcodeGen
-        run: which xcodegen || brew install xcodegen
-
-      - uses: ruby/setup-ruby@v1
-        with:
-          bundler-cache: true
+      - name: Install tools
+        run: |
+          which xcodegen || brew install xcodegen
+          which jq || brew install jq
 
       - name: Archive, sign, upload
         env:
           BUILD_NUMBER: ${{ inputs.build_number }}
-        run: bundle exec fastlane beta ${BUILD_NUMBER:+build_number:"${BUILD_NUMBER}"}
+        run: scripts/testflight.sh ${BUILD_NUMBER:+--build-number "${BUILD_NUMBER}"}
 
       - name: Keep the IPA
         if: ${{ success() }}
@@ -81,6 +76,8 @@ jobs:
         uses: actions/upload-artifact@v5
         with:
           name: testflight-logs
-          path: ~/Library/Logs/gym
+          path: |
+            build/release/export
+            ~/Library/Logs/DiagnosticReports
           if-no-files-found: ignore
           retention-days: 3

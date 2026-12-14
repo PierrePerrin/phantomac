@@ -10,7 +10,7 @@
 #          signing/distribution.p12.password) and prints the two GitHub secrets to set
 #          (DIST_CERT_P12_BASE64, DIST_CERT_PASSWORD)
 #
-# `bundle exec fastlane apple_setup` does steps 1 to 4 through the App Store Connect API.
+# scripts/apple_setup.sh does steps 1 to 4 through the App Store Connect API.
 #
 # signing/ is git-ignored. Delete it once the secrets are stored (or keep it somewhere safe).
 set -euo pipefail

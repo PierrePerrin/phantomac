@@ -2,7 +2,7 @@ name: Screenshots
 
 # Captures App Store screenshots on simulators (HelloWorldUITests/ScreenshotTests.swift via
 # scripts/screenshots.sh) on a macOS runner, keeps them as an artifact, and with `upload`
-# sends them to App Store Connect from a Linux runner (fastlane upload_screenshots lane).
+# sends them to App Store Connect from a Linux runner (scripts/appstore.sh screenshots, with asc).
 on:
   workflow_dispatch:
     inputs:
@@ -37,7 +37,7 @@ jobs:
       - name: Install tools
         run: |
           which xcodegen || brew install xcodegen
-          which xcpretty || gem install xcpretty --no-document
+          which xcbeautify || brew install xcbeautify
 
       - name: Capture and lay out
         env:
@@ -49,7 +49,7 @@ jobs:
         uses: actions/upload-artifact@v5
         with:
           name: screenshots
-          path: dist/asc-upload
+          path: dist/screenshots
           if-no-files-found: error
           retention-days: 7
 
@@ -62,23 +62,14 @@ jobs:
     env:
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-      ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
-      FASTLANE_SKIP_UPDATE_CHECK: "1"
-      FASTLANE_HIDE_GITHUB_ISSUES: "1"
-      FASTLANE_OPT_OUT_USAGE: "1"
-      LANG: C.UTF-8
-      LC_ALL: C.UTF-8
+      ASC_PRIVATE_KEY_B64: ${{ secrets.ASC_PRIVATE_KEY_B64 }}
     steps:
       - uses: actions/checkout@v5
 
       - uses: actions/download-artifact@v5
         with:
           name: screenshots
-          path: dist/asc-upload
-
-      - uses: ruby/setup-ruby@v1
-        with:
-          bundler-cache: true
+          path: dist/screenshots
 
       - name: Upload
-        run: bundle exec fastlane upload_screenshots
+        run: scripts/appstore.sh screenshots
