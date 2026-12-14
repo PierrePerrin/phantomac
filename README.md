@@ -1,7 +1,3 @@
-<p align="center">
-  <img src=".github/assets/phantomac-logo-512.png" width="160" alt="Phantomac logo: a top hat over a domino mask">
-</p>
-
 <h1 align="center">🎩 Phantomac</h1>
 
 <p align="center">
