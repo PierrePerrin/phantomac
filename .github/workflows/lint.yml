@@ -1,0 +1,36 @@
+name: Lint
+
+# Linux only: SwiftLint (strict), committed secrets, app.env, App Store metadata limits.
+# Cheap (a minute on ubuntu-latest, free on public repos), so it is the one workflow worth
+# running on every pull request. Like every Phantomac workflow it starts manually by default:
+# uncomment `pull_request` below to run it automatically.
+on:
+  workflow_dispatch:
+  # pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lint-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: SwiftLint & checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Load app.env
+        uses: ./.github/actions/load-config
+
+      - name: Cache SwiftLint
+        uses: actions/cache@v4
+        with:
+          path: .tools
+          key: swiftlint-linux-${{ env.SWIFTLINT_VERSION || 'latest' }}-${{ runner.arch }}
+
+      - name: Lint
+        run: scripts/lint.sh

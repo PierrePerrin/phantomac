@@ -1,0 +1,51 @@
+# XcodeGen: the project is generated from project.yml (scripts/generate.sh).
+*.xcodeproj/
+*.xcworkspace/
+
+# Xcode build output
+build/
+DerivedData/
+*.ipa
+*.dSYM.zip
+*.dSYM
+xcuserdata/
+*.xcuserstate
+TestResults*.xcresult/
+*.xcresult/
+
+# Swift Package Manager
+.build/
+.swiftpm/
+
+# Tools downloaded by scripts (SwiftLint for Linux)
+.tools/
+
+# fastlane output
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots/
+fastlane/test_output/
+fastlane/README.md
+
+# Local credentials and API keys: these go in GitHub secrets, never in git
+*Secrets.swift
+.env
+.env.*
+*.p8
+*.p12
+*.cer
+*.certSigningRequest
+*.mobileprovision
+api_key.json
+signing/
+
+# Screenshot runs
+/screenshots/
+/dist/
+__pycache__/
+
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json

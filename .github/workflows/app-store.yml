@@ -1,0 +1,61 @@
+name: Submit for App Review
+
+# Sends a build that is already in TestFlight to App Review, with the texts in
+# fastlane/metadata (fastlane submit lane). Runs on Linux: no Mac minutes.
+# Upload screenshots first (Screenshots workflow) if the version has none yet.
+on:
+  workflow_dispatch:
+    inputs:
+      build_number:
+        description: Build to submit (empty = latest build of APP_VERSION)
+        type: string
+        default: ""
+      automatic_release:
+        description: Release as soon as Apple approves it
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-store
+  cancel-in-progress: false
+
+jobs:
+  submit:
+    name: Submit ${{ inputs.build_number || 'latest build' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+      FASTLANE_SKIP_UPDATE_CHECK: "1"
+      FASTLANE_HIDE_GITHUB_ISSUES: "1"
+      FASTLANE_OPT_OUT_USAGE: "1"
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Load app.env
+        uses: ./.github/actions/load-config
+
+      - name: Check settings and texts
+        run: |
+          scripts/check_config.sh --release
+          scripts/validate_metadata.sh --for-upload
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - name: Submit for review
+        env:
+          BUILD_NUMBER: ${{ inputs.build_number }}
+          AUTOMATIC_RELEASE: ${{ inputs.automatic_release }}
+        run: >
+          bundle exec fastlane submit
+          ${BUILD_NUMBER:+build_number:"${BUILD_NUMBER}"}
+          automatic_release:"${AUTOMATIC_RELEASE}"

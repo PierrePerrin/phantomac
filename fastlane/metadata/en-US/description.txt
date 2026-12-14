@@ -1,0 +1,5 @@
+Hello Phantom is the sample app of Phantomac, an open-source template for building native iOS apps without a Mac.
+
+Tip the hat, count the tips, reset. That's it: the point is everything around it. The app was written, linted, compiled, tested, signed and shipped to the App Store from GitHub Actions.
+
+Replace this text with your own app's description.

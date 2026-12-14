@@ -1,0 +1,67 @@
+name: Build & test
+
+# The compile check: generates the Xcode project, runs SwiftLint with every rule, compiles
+# the app and its tests, then runs the tests you pick on a simulator.
+# macOS runners are billed per minute on private repos (free on public ones): manual only.
+# To run it on pull requests, uncomment `pull_request` (and maybe pick `unit` as default).
+on:
+  workflow_dispatch:
+    inputs:
+      tests:
+        description: Tests to run after compiling
+        type: choice
+        default: unit
+        options:
+          - none
+          - unit
+          - ui
+          - all
+  # pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Compile${{ (inputs.tests || 'unit') != 'none' && ' & test' || '' }}
+    # Repository variable MACOS_RUNNER picks another image (Settings > Variables > Actions).
+    runs-on: ${{ vars.MACOS_RUNNER || 'xcode-27' }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Load app.env
+        uses: ./.github/actions/load-config
+
+      - name: Show Xcode
+        run: xcodebuild -version && sw_vers -productVersion
+
+      - name: Install tools
+        run: |
+          brew install xcodegen swiftlint || true
+          which xcpretty || gem install xcpretty --no-document
+
+      - name: Lint
+        run: scripts/lint.sh
+
+      - name: Compile
+        run: scripts/build.sh
+
+      - name: Test (${{ inputs.tests || 'unit' }})
+        if: ${{ (inputs.tests || 'unit') != 'none' }}
+        run: scripts/test.sh "${{ inputs.tests || 'unit' }}"
+
+      - name: Keep the test results
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v5
+        with:
+          name: test-results
+          path: |
+            build/*.log
+            build/TestResults.xcresult
+          if-no-files-found: ignore
+          retention-days: 3

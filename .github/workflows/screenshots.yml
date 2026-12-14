@@ -1,0 +1,90 @@
+name: Screenshots
+
+# Captures App Store screenshots on simulators (HelloWorldUITests/ScreenshotTests.swift via
+# scripts/screenshots.sh) on a macOS runner, keeps them as an artifact, and with `upload`
+# sends them to App Store Connect from a Linux runner (fastlane upload_screenshots lane).
+on:
+  workflow_dispatch:
+    inputs:
+      devices:
+        description: Device families (comma-separated)
+        type: string
+        default: iphone,ipad
+      languages:
+        description: Languages to capture (comma-separated, e.g. en,fr)
+        type: string
+        default: en,fr
+      upload:
+        description: Upload them to App Store Connect (replaces the version's screenshots)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: screenshots
+  cancel-in-progress: true
+
+jobs:
+  capture:
+    name: Capture
+    runs-on: ${{ vars.MACOS_RUNNER || 'xcode-27' }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Load app.env
+        uses: ./.github/actions/load-config
+
+      - name: Install tools
+        run: |
+          which xcodegen || brew install xcodegen
+          which xcpretty || gem install xcpretty --no-document
+
+      - name: Capture and lay out
+        env:
+          DEVICES: ${{ inputs.devices }}
+          LANGUAGES: ${{ inputs.languages }}
+        run: scripts/screenshots.sh --devices "${DEVICES}" --languages "${LANGUAGES}"
+
+      - name: Keep the screenshots
+        uses: actions/upload-artifact@v5
+        with:
+          name: screenshots
+          path: dist/asc-upload
+          if-no-files-found: error
+          retention-days: 7
+
+  upload:
+    name: Upload to App Store Connect
+    if: ${{ inputs.upload }}
+    needs: capture
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+      FASTLANE_SKIP_UPDATE_CHECK: "1"
+      FASTLANE_HIDE_GITHUB_ISSUES: "1"
+      FASTLANE_OPT_OUT_USAGE: "1"
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Load app.env
+        uses: ./.github/actions/load-config
+
+      - uses: actions/download-artifact@v5
+        with:
+          name: screenshots
+          path: dist/asc-upload
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - name: Upload
+        run: bundle exec fastlane upload_screenshots

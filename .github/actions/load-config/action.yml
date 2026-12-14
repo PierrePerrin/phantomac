@@ -1,0 +1,15 @@
+name: Load app.env
+description: Exports every KEY=value of app.env to the rest of the job (APP_TARGET, APP_BUNDLE_ID, ...).
+runs:
+  using: composite
+  steps:
+    - name: Load app.env
+      shell: bash
+      run: |
+        set -euo pipefail
+        while IFS= read -r line || [[ -n "${line}" ]]; do
+          [[ "${line}" =~ ^([A-Z][A-Z0-9_]*)=(.*)$ ]] || continue
+          value="${BASH_REMATCH[2]}"
+          value="${value%\"}"; value="${value#\"}"
+          echo "${BASH_REMATCH[1]}=${value}" | tee -a "${GITHUB_ENV}"
+        done < app.env
