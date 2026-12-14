@@ -3,6 +3,9 @@
 Everything here happens in a web browser and a terminal on any OS. Linting, building and
 testing need none of it: only signing and uploading do.
 
+Using a coding agent? Ask it to "onboard me": the onboarding skill
+(`.agents/skills/onboarding/SKILL.md`) does these steps with you.
+
 ## 1. Make it yours
 
 1. **Use this template** on GitHub, clone your copy.
@@ -28,7 +31,7 @@ developer.apple.com > Account > Membership details: put it in `APP_TEAM_ID`.
 
 appstoreconnect.apple.com > Users and Access > **Integrations** > App Store Connect API >
 Team Keys > +, access **App Manager**. Download the `.p8` (only once), note the **Key ID** and the
-**Issuer ID**. Store them as repository secrets (Settings > Secrets and variables > Actions,
+**Issuer ID**. `apple_setup` (step 5) can store them for you; by hand, as repository secrets (Settings > Secrets and variables > Actions,
 or the GitHub CLI):
 
 ```sh
@@ -37,7 +40,22 @@ gh secret set ASC_ISSUER_ID --body "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
 base64 < AuthKey_XXXXXXXXXX.p8 | tr -d '\n' | gh secret set ASC_KEY_P8_BASE64
 ```
 
-## 5. Distribution certificate
+## 5. Bundle ID, certificate and profile, automatically
+
+With Ruby 3.4+ (`bundle install` once) and the API key from step 4:
+
+```sh
+ASC_KEY_ID=XXXXXXXXXX ASC_ISSUER_ID=xxxxxxxx-... ASC_KEY_PATH=~/Downloads/AuthKey_XXXXXXXXXX.p8 \
+  bundle exec fastlane apple_setup set_secrets:true
+```
+
+It registers the bundle ID (if step 3.1 wasn't done), checks the App Store Connect app
+exists (Apple's API can't create it: step 3.2 stays manual), creates an Apple Distribution
+certificate from a private key kept in `signing/`, creates the App Store provisioning profile,
+and with `set_secrets:true` stores all five secrets with the GitHub CLI. Run it again any time;
+it reuses what exists. The manual route follows.
+
+## 5b. Distribution certificate by hand
 
 Pick a mode with `SIGNING_MODE` in `app.env`.
 

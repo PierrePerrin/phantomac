@@ -14,7 +14,8 @@
 Write Swift on Linux, Windows, an iPad or in a Codespace. Lint locally. Let GitHub's macOS
 runners do what only a Mac can: generate the project, compile, run the tests on simulators,
 take the App Store screenshots, sign and upload. Coding agents get the same map: `AGENTS.md`
-and ready-made skills tell them how to work here without Xcode.
+and ready-made skills tell any of them how to work here without Xcode, and an onboarding skill
+walks you from template to your own app, Apple certificate and provisioning profile included.
 
 ## What's inside
 
@@ -26,10 +27,20 @@ and ready-made skills tell them how to work here without Xcode.
 | 🚀 **Deploy** | fastlane: archive, sign (API or match), upload to TestFlight, submit for App Review |
 | 🖼️ **Screenshots** | UI test captures iPhone 6.9" + iPad 13" per language, uploads to App Store Connect |
 | 📝 **Metadata** | App Store texts in git (`fastlane/metadata`), length checks, upload from Linux |
-| 🤖 **AI ready** | `AGENTS.md`, `CLAUDE.md`, Copilot instructions, 9 skills in `.claude/skills/` |
+| 🤖 **AI ready, any agent** | `AGENTS.md` + 11 portable skills (Agent Skills format) for Codex, Copilot, Cursor, Gemini, Claude and others |
+| 🧭 **AI onboarding** | "Onboard me": your agent renames the app, registers the bundle ID, makes the certificate and profile, sets the secrets |
 | 💸 **Pay-as-you-go CI** | every workflow is manual or tag-triggered: no surprise macOS minutes |
 
 ## Quick start
+
+**With a coding agent:** use this template, open your copy in your agent of choice and say
+*"onboard me"*. It follows [the onboarding skill](.agents/skills/onboarding/SKILL.md): asks for
+your app's name and bundle ID, renames everything, then (with an App Store Connect API key)
+registers the bundle ID, creates the distribution certificate and App Store provisioning
+profile, and sets the GitHub secrets. The one thing Apple keeps for the website, creating
+the App Store Connect app, it walks you through field by field.
+
+**By hand:**
 
 1. **Use this template** (top of this page) and clone your copy.
 2. Make it yours: edit [`app.env`](app.env), the one config file (display name, bundle ID, team ID, version), or
@@ -41,8 +52,9 @@ and ready-made skills tell them how to work here without Xcode.
    scripts/lint.sh
    ```
 4. Compile and test: Actions > **Build & test** > Run workflow.
-5. Ship: follow [Docs/SETUP.md](Docs/SETUP.md) once (Apple account, API key, certificate made with
-   `openssl`, GitHub secrets), then push a tag:
+5. Ship: follow [Docs/SETUP.md](Docs/SETUP.md) once (Apple account, API key, then
+   `bundle exec fastlane apple_setup` for the bundle ID, certificate and profile, GitHub secrets),
+   then push a tag:
    ```sh
    git tag v1.0.0 && git push origin v1.0.0
    ```
@@ -68,7 +80,8 @@ Nothing runs on push by default because macOS minutes cost money on private repo
 scripts/lint.sh [--fix] [--release]   # any OS
 scripts/bump_version.sh patch         # any OS
 python3 scripts/rename_app.py Name    # any OS
-scripts/make_certificate.sh request   # any OS (openssl): distribution certificate without a Mac
+bundle exec fastlane apple_setup      # any OS: bundle ID, certificate, profile, secrets
+scripts/make_certificate.sh request   # any OS (openssl): the certificate by hand
 scripts/generate.sh                   # macOS: Xcode project from project.yml
 scripts/build.sh                      # macOS: compile for the simulator
 scripts/test.sh [unit|ui|all]         # macOS: run tests
@@ -77,12 +90,22 @@ scripts/screenshots.sh                # macOS: App Store screenshots
 
 ## Working with AI agents
 
-[`AGENTS.md`](AGENTS.md) is the guide every agent reads first (Claude Code reads it through
-`CLAUDE.md`, Copilot through `.github/copilot-instructions.md`). Skills in
-[`.claude/skills/`](.claude/skills):
+One guide, [`AGENTS.md`](AGENTS.md), and one set of skills, [`.agents/skills/`](.agents/skills),
+in the open [Agent Skills](https://agentskills.io) format (a folder with a `SKILL.md`):
 
-`add-feature` · `add-file-to-project` · `lint` · `run-ci` · `release` · `metadata` ·
-`screenshots` · `localize` · `setup-signing`
+| Agent | Reads the guide from | Finds the skills in |
+|---|---|---|
+| Codex | `AGENTS.md` | `.agents/skills/` |
+| Cursor, Aider, Zed, Jules and other `AGENTS.md` readers | `AGENTS.md` | `.agents/skills/`, through the skill list in `AGENTS.md` |
+| GitHub Copilot | `AGENTS.md`, `.github/copilot-instructions.md` | `.github/skills/` |
+| Gemini CLI, Antigravity | `GEMINI.md` → `AGENTS.md` | `.agents/skills/` |
+| Claude Code | `CLAUDE.md` → `AGENTS.md` | `.claude/skills/` |
+
+`.github/skills/` and `.claude/skills/` are copies made by `python3 scripts/sync_skills.py`
+(copies rather than symlinks, so Windows checkouts work); `scripts/lint.sh` fails if they drift.
+
+`onboarding` · `rename-app` · `add-feature` · `add-file-to-project` · `lint` · `run-ci` ·
+`release` · `metadata` · `screenshots` · `localize` · `setup-signing`
 
 They teach an agent with no Mac to add code without touching the `.xcodeproj`, lint on Linux,
 ask before spending CI minutes, and read compile errors back from GitHub Actions.
@@ -98,7 +121,7 @@ HelloWorldUITests/      UI tests + ScreenshotTests
 fastlane/               Fastfile lanes + App Store metadata
 scripts/                lint, build, test, screenshots, release helpers
 .github/workflows/      CI
-.claude/skills/         agent skills
+.agents/skills/         agent skills (copied to .claude/ and .github/skills)
 Docs/                   SETUP, CI, RELEASES
 ```
 

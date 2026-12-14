@@ -5,8 +5,11 @@ description: First-time Apple setup without a Mac - developer account, bundle ID
 
 # Set up signing (once per app)
 
-Full walkthrough for the user: `Docs/SETUP.md`. You can't click through Apple's websites for
-the user; give them the exact page and field, and do the repo side yourself.
+For a fresh copy of the template, use the onboarding skill: it asks the questions and runs
+`bundle exec fastlane apple_setup`, which registers the bundle ID, creates the certificate
+and App Store profile, and can set the GitHub secrets. This skill is the reference and the
+fix-it table. Full walkthrough for humans: `Docs/SETUP.md`. You can't click through Apple's
+websites for the user; give them the exact page and field, and do the repo side yourself.
 
 ## Checklist
 
@@ -19,7 +22,8 @@ the user; give them the exact page and field, and do the repo side yourself.
    role App Manager). Secrets: `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8_BASE64`
    (`base64 < AuthKey_XXXX.p8 | tr -d '\n'`).
 5. **Certificate**, depending on `SIGNING_MODE` in app.env:
-   - `api` (default): `scripts/make_certificate.sh request "Name" email`, upload the CSR as an
+   - `api` (default): `bundle exec fastlane apple_setup` (with `ASC_KEY_PATH`) does it all.
+     By hand: `scripts/make_certificate.sh request "Name" email`, upload the CSR as an
      Apple Distribution certificate, download the `.cer`, then
      `scripts/make_certificate.sh p12 signing/distribution.cer`. Secrets:
      `DIST_CERT_P12_BASE64`, `DIST_CERT_PASSWORD`. The profile is created/downloaded by the

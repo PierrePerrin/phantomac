@@ -2,8 +2,17 @@
 
 Phantomac is a template for native iOS apps (SwiftUI) built **without a Mac**: you edit code
 anywhere (Linux, Windows, Codespaces, an iPad), and everything that needs Xcode runs on
-GitHub Actions macOS runners. Read this file before changing anything. Task recipes live in
-`.claude/skills/<name>/SKILL.md`; any agent can read them, not only Claude.
+GitHub Actions macOS runners. This file is for every coding agent (Codex, Copilot, Cursor,
+Gemini, Claude, Antigravity, Aider...). Read it before changing anything.
+
+**Skills** are step-by-step recipes in the open Agent Skills format: `.agents/skills/<name>/SKILL.md`.
+When a task matches a skill below, open its `SKILL.md` and follow it, even if your tool does
+not load skills by itself. Edit skills only in `.agents/skills/`, then run
+`python3 scripts/sync_skills.py`: it copies them to `.claude/skills/` and `.github/skills/` for
+the tools that look there (lint fails when the copies differ).
+
+**First run:** if `app.env` still has `APP_BUNDLE_ID=com.example...`, this is a fresh copy of
+the template. Offer the **onboarding** skill before anything else.
 
 ## Where you are
 
@@ -27,7 +36,7 @@ You are probably **not on a Mac**. Check with `uname -s`:
 | `fastlane/` | `Fastfile` lanes (TestFlight, review, metadata, screenshots), `metadata/` App Store texts |
 | `.github/workflows/` | Lint, Build & test, TestFlight, Submit for App Review, Metadata, Screenshots, match setup |
 | `Docs/` | `SETUP.md` (accounts, secrets, signing), `CI.md` (workflows, costs), `RELEASES.md` |
-| `.claude/skills/` | Step-by-step recipes for agents |
+| `.agents/skills/` | Agent skills (source); `.claude/skills/` and `.github/skills/` are generated copies |
 
 ## Rules
 
@@ -69,6 +78,8 @@ scripts/test.sh [unit|ui|all]   # macOS: run tests on a simulator
 scripts/screenshots.sh          # macOS: App Store screenshots into dist/asc-upload
 scripts/bump_version.sh patch   # any OS: 1.0.0 -> 1.0.1 in app.env
 python3 scripts/rename_app.py NewName   # any OS: rename the target everywhere
+python3 scripts/sync_skills.py          # any OS: copy .agents/skills to the other agents' folders
+bundle exec fastlane apple_setup        # any OS: bundle ID, certificate, profile, secrets (onboarding)
 ```
 
 Without a Mac, the macOS commands run in the **Build & test**, **Screenshots** and
@@ -78,6 +89,8 @@ Without a Mac, the macOS commands run in the **Build & test**, **Screenshots** a
 
 | Skill | Use it to |
 |---|---|
+| `onboarding` | Make a fresh copy yours: name, bundle ID, Apple setup (certificate, profile), secrets |
+| `rename-app` | Rename the target, display name, bundle ID or team ID |
 | `add-feature` | Add a screen or feature end to end (code, strings, tests, lint) |
 | `add-file-to-project` | Add Swift files, resources, packages, targets or capabilities |
 | `lint` | Run and fix the checks that need no Mac |
