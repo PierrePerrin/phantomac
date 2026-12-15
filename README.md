@@ -7,6 +7,12 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/PierrePerrin/phantomac/actions/workflows/lint.yml"><img alt="Lint" src="https://github.com/PierrePerrin/phantomac/actions/workflows/lint.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/PierrePerrin/phantomac/actions/workflows/build.yml"><img alt="Build &amp; test" src="https://github.com/PierrePerrin/phantomac/actions/workflows/build.yml/badge.svg?branch=main"></a>
+  <a href="https://codespaces.new/PierrePerrin/phantomac"><img alt="Open in GitHub Codespaces" src="https://github.com/codespaces/badge.svg" height="20"></a>
+</p>
+
+<p align="center">
   🤖 <b>AI-ready:</b> works out of the box with Codex, Copilot, Cursor, Gemini, Claude Code and any agent that reads <code>AGENTS.md</code>.
 </p>
 
@@ -29,14 +35,19 @@ take the App Store screenshots, sign and upload.
 | 📱 **Hello World app** | SwiftUI, Swift 6 (main-actor by default), iPhone + iPad, iOS 26+, English + French |
 | 🧹 **Lint anywhere** | SwiftLint strict + secret scan + config and App Store text checks, runs on Linux (`scripts/lint.sh`) |
 | 🔨 **Build & test** | XcodeGen project, compile check, unit tests (Swift Testing), UI tests (XCTest) on a macOS runner |
-| 🚀 **Deploy** | fastlane: archive, sign, upload to TestFlight, submit for App Review |
+| 🚀 **Deploy** | [asc](https://github.com/rorkai/App-Store-Connect-CLI), the App Store Connect CLI: sign, upload to TestFlight, submit for App Review. One binary, no Ruby |
 | 🖼️ **Screenshots** | UI test captures iPhone 6.9" + iPad 13" per language, uploads to App Store Connect |
-| 📝 **Metadata** | App Store texts in git (`fastlane/metadata`), length checks, upload from Linux |
+| 📝 **Metadata** | App Store texts in git (`appstore/metadata`), length checks, upload from Linux |
 | 🤖 **AI ready, any agent** | `AGENTS.md` + 10 portable skills (Agent Skills format) for Codex, Copilot, Cursor, Gemini, Claude and others |
 | 🧭 **AI onboarding** | "Onboard me": your agent renames the app, registers the bundle ID, makes the certificate and profile, sets the secrets |
 | 💸 **Free CI on public repos** | GitHub's standard macOS runners cost nothing on public repositories. On private ones every workflow is manual or tag-triggered: no surprise minutes |
 
 ## Quick start
+
+**On an iPad, or anywhere without tools installed:** **Use this template** > **Open in a
+codespace**. The dev container (`.devcontainer/`) brings gh, jq and openssl and runs the
+lint once, so you can start the onboarding right away. Just looking around? The
+**Open in GitHub Codespaces** badge above opens Phantomac itself.
 
 **With a coding agent:** use this template, open your copy, and start the onboarding from the
 repository folder with your agent:
@@ -68,7 +79,7 @@ the App Store Connect app, it walks you through field by field.
    ```
 4. Compile and test: Actions > **Build & test** > Run workflow.
 5. Ship: follow [Docs/SETUP.md](Docs/SETUP.md) once (Apple account, API key, then
-   `bundle exec fastlane apple_setup` for the bundle ID, certificate and profile, GitHub secrets),
+   `scripts/apple_setup.sh --set-secrets` for the bundle ID, certificate and profile, GitHub secrets),
    then push a tag:
    ```sh
    git tag v1.0.0 && git push origin v1.0.0
@@ -87,12 +98,15 @@ private repos: start them from the Actions tab, or push a `v*` tag for TestFligh
 scripts/lint.sh [--fix] [--release]   # any OS
 scripts/bump_version.sh patch         # any OS
 scripts/rename_app.sh Name            # any OS
-bundle exec fastlane apple_setup      # any OS: bundle ID, certificate, profile, secrets
+scripts/apple_setup.sh                # any OS: bundle ID, certificate, profile, secrets
+scripts/appstore.sh metadata          # any OS: upload the App Store texts (also screenshots, submit)
+scripts/asc.sh <command>              # any OS: the App Store Connect CLI (asc), pinned in app.env
 scripts/make_certificate.sh request   # any OS (openssl): the certificate by hand
 scripts/generate.sh                   # macOS: Xcode project from project.yml
 scripts/build.sh                      # macOS: compile for the simulator
 scripts/test.sh [unit|ui|all]         # macOS: run tests
 scripts/screenshots.sh                # macOS: App Store screenshots
+scripts/testflight.sh                 # macOS: archive, sign, upload to TestFlight
 ```
 
 ## Working with AI agents
@@ -133,7 +147,8 @@ More at [3.14 Studio](https://314studio.app).
 
 ## Requirements
 
-- To write code: any editor, Bash, Git (on Windows: WSL or Git Bash). Ruby 3.4 + Bundler only to run fastlane yourself.
+- To write code: any editor, Bash, Git (on Windows: WSL or Git Bash). `jq` and `openssl` for the
+  Apple setup and uploads; `scripts/asc.sh` downloads asc itself.
 - To ship: a paid Apple Developer Program membership.
 - A Mac is optional: with one, every script also runs locally (Xcode 27, `brew install xcodegen`).
 

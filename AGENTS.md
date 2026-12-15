@@ -20,7 +20,7 @@ command that starts it in each agent (`claude "/onboarding"`, `codex "Onboard me
 You are probably **not on a Mac**. Check with `uname -s`:
 
 - `Linux` (or anything but `Darwin`): you can edit Swift, run `scripts/lint.sh`, run the Bash
-  and Ruby tooling, and start or read GitHub workflows. You cannot compile, run tests or
+  tooling (asc for App Store Connect included), and start or read GitHub workflows. You cannot compile, run tests or
   open a simulator. CI is the first compiler: say so when you hand over uncompiled work.
 - `Darwin` with Xcode: every script works locally (`scripts/build.sh`, `scripts/test.sh`).
 
@@ -34,7 +34,7 @@ You are probably **not on a Mac**. Check with `uname -s`:
 | `HelloWorldTests/` | Unit tests (Swift Testing: `@Test`, `#expect`) |
 | `HelloWorldUITests/` | UI tests (XCTest) and `ScreenshotTests.swift` (App Store screenshots) |
 | `scripts/` | Everything you run: lint, build, test, screenshots, version bump, rename, certificate |
-| `fastlane/` | `Fastfile` lanes (TestFlight, review, metadata, screenshots), `metadata/` App Store texts |
+| `appstore/metadata/` | App Store texts (name, description, keywords, What's New, review contact), uploaded with asc |
 | `.github/workflows/` | Lint, Build & test, TestFlight, Submit for App Review, Metadata, Screenshots |
 | `Docs/` | `SETUP.md` (accounts, secrets, signing, signing failures), `CI.md` (workflows, costs) |
 | `.agents/skills/` | Agent skills (`.claude/skills` is a symlink to it) |
@@ -76,10 +76,13 @@ scripts/lint.sh --fix           # let SwiftLint fix what it can first
 scripts/generate.sh             # macOS: generate HelloWorld.xcodeproj
 scripts/build.sh                # macOS: compile app + tests for the simulator
 scripts/test.sh [unit|ui|all]   # macOS: run tests on a simulator
-scripts/screenshots.sh          # macOS: App Store screenshots into dist/asc-upload
+scripts/screenshots.sh          # macOS: App Store screenshots into dist/screenshots
 scripts/bump_version.sh patch   # any OS: 1.0.0 -> 1.0.1 in app.env
 scripts/rename_app.sh NewName   # any OS: rename the target everywhere
-bundle exec fastlane apple_setup        # any OS: bundle ID, certificate, profile, secrets (onboarding)
+scripts/testflight.sh           # macOS: archive, sign, upload to TestFlight
+scripts/appstore.sh metadata|screenshots|submit   # any OS: App Store Connect uploads, App Review
+scripts/apple_setup.sh          # any OS: bundle ID, certificate, profile, secrets (onboarding)
+scripts/asc.sh <command>        # any OS: the App Store Connect CLI, pinned in app.env
 ```
 
 Without a Mac, the macOS commands run in the **Build & test**, **Screenshots** and

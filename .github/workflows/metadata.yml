@@ -1,7 +1,8 @@
 name: App Store metadata
 
-# Uploads the texts in fastlane/metadata (name, subtitle, description, keywords, What's New,
-# URLs, review contact) to the App Store version APP_VERSION. Runs on Linux.
+# Uploads the texts in appstore/metadata (name, subtitle, description, keywords, What's New,
+# URLs, review contact, category) to the App Store version APP_VERSION, created if missing
+# (scripts/appstore.sh metadata, with asc). Runs on Linux.
 on:
   workflow_dispatch:
 
@@ -20,12 +21,7 @@ jobs:
     env:
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-      ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
-      FASTLANE_SKIP_UPDATE_CHECK: "1"
-      FASTLANE_HIDE_GITHUB_ISSUES: "1"
-      FASTLANE_OPT_OUT_USAGE: "1"
-      LANG: C.UTF-8
-      LC_ALL: C.UTF-8
+      ASC_PRIVATE_KEY_B64: ${{ secrets.ASC_PRIVATE_KEY_B64 }}
     steps:
       - uses: actions/checkout@v5
 
@@ -34,9 +30,5 @@ jobs:
           scripts/check_config.sh --release
           scripts/validate_metadata.sh --for-upload
 
-      - uses: ruby/setup-ruby@v1
-        with:
-          bundler-cache: true
-
       - name: Upload
-        run: bundle exec fastlane metadata
+        run: scripts/appstore.sh metadata

@@ -1,3 +1,0 @@
-# Values come from app.env at the repo root (the Fastfile loads it into ENV).
-app_identifier(ENV["APP_BUNDLE_ID"])
-team_id(ENV["APP_TEAM_ID"]) unless ENV["APP_TEAM_ID"].to_s.empty?

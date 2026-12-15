@@ -42,28 +42,33 @@ developer.apple.com > Account > Membership details: put it in `APP_TEAM_ID`.
 
 appstoreconnect.apple.com > Users and Access > **Integrations** > App Store Connect API >
 Team Keys > +, access **App Manager**. Download the `.p8` (only once), note the **Key ID** and the
-**Issuer ID**. `apple_setup` (step 5) can store them for you; by hand, as repository secrets (Settings > Secrets and variables > Actions,
+**Issuer ID**. `scripts/apple_setup.sh --set-secrets` (step 5) can store them for you; by hand, as repository secrets (Settings > Secrets and variables > Actions,
 or the GitHub CLI):
 
 ```sh
 gh secret set ASC_KEY_ID --body "XXXXXXXXXX"
 gh secret set ASC_ISSUER_ID --body "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
-base64 < AuthKey_XXXXXXXXXX.p8 | tr -d '\n' | gh secret set ASC_KEY_P8_BASE64
+base64 < AuthKey_XXXXXXXXXX.p8 | tr -d '\n' | gh secret set ASC_PRIVATE_KEY_B64
 ```
 
 ## 5. Bundle ID, certificate and profile, automatically
 
-With Ruby 3.4+ (`bundle install` once) and the API key from step 4:
+With the API key from step 4, `jq`, `openssl` and the GitHub CLI, on any OS:
 
 ```sh
-ASC_KEY_ID=XXXXXXXXXX ASC_ISSUER_ID=xxxxxxxx-... ASC_KEY_PATH=~/Downloads/AuthKey_XXXXXXXXXX.p8 \
-  bundle exec fastlane apple_setup set_secrets:true
+export ASC_KEY_ID=XXXXXXXXXX ASC_ISSUER_ID=xxxxxxxx-... ASC_PRIVATE_KEY_PATH="$HOME/Downloads/AuthKey_XXXXXXXXXX.p8"
+scripts/apple_setup.sh --set-secrets
 ```
+
+Everything that talks to Apple goes through the [App Store Connect CLI](https://github.com/rorkai/App-Store-Connect-CLI)
+(`asc`, MIT). `scripts/asc.sh` downloads the version pinned in `app.env` (`ASC_VERSION`) on
+first use and checks its checksum, so there is nothing to install. It turns asc's usage
+telemetry off unless you set `ASC_TELEMETRY_DISABLED=0`.
 
 It registers the bundle ID (if step 3.1 wasn't done), checks the App Store Connect app
 exists (Apple's API can't create it: step 3.2 stays manual), creates an Apple Distribution
 certificate from a private key kept in `signing/`, creates the App Store provisioning profile,
-and with `set_secrets:true` stores all five secrets with the GitHub CLI. Run it again any time;
+and with `--set-secrets` stores all five secrets with the GitHub CLI. Run it again any time;
 it reuses what exists. The manual route follows.
 
 ## 5b. Distribution certificate by hand
@@ -78,13 +83,13 @@ scripts/make_certificate.sh p12 signing/distribution.cer
 # it prints the two commands that store DIST_CERT_P12_BASE64 and DIST_CERT_PASSWORD
 ```
 
-The TestFlight lane then downloads (or creates) the App Store provisioning profile through the
-API on every run. Keep `signing/distribution.key` safe or delete `signing/` once the secrets
+`scripts/testflight.sh` then downloads (or creates) the App Store provisioning profile through
+the API on every run. Keep `signing/distribution.key` safe or delete `signing/` once the secrets
 are stored: the secret holds a copy.
 
 ## 6. App Store texts
 
-Edit `fastlane/metadata/` (name, subtitle, description, keywords, URLs, review contact) and
+Edit `appstore/metadata/` (name, subtitle, description, keywords, URLs, review contact, category) and
 remove every `TODO`. `scripts/lint.sh --release` must pass before the upload workflows run.
 
 ## 7. First build
@@ -98,7 +103,7 @@ API can't: App Privacy, age rating, pricing and availability.
 
 | Secret | Needed by |
 |---|---|
-| `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8_BASE64` | TestFlight, App Review, Metadata, Screenshots upload |
+| `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_PRIVATE_KEY_B64` | TestFlight, App Review, Metadata, Screenshots upload |
 | `DIST_CERT_P12_BASE64`, `DIST_CERT_PASSWORD` | TestFlight |
 
 Optional repository **variable** `MACOS_RUNNER`: the macOS runner label (default `xcode-27`).
@@ -107,10 +112,10 @@ Optional repository **variable** `MACOS_RUNNER`: the macOS runner label (default
 
 | Message | Fix |
 |---|---|
-| `Missing App Store Connect API key secrets` | step 4 |
+| `missing authentication: environment credentials are incomplete` | step 4 |
 | `Set APP_TEAM_ID` | step 2 (`scripts/check_config.sh --release` checks app.env) |
-| `Could not find App ... with bundle identifier` | step 3, with exactly the same bundle ID |
-| `Could not create another Distribution certificate` | Apple allows only a few: revoke an unused one at developer.apple.com, redo step 5 |
+| `No App Store Connect app has the bundle ID` | step 3, with exactly the same bundle ID |
+| `Apple refused a new distribution certificate` | Apple allows only a few: revoke an unused one at developer.apple.com, redo step 5 |
 | `No signing certificate "Apple Distribution" found` / `MAC verification failed` | wrong `DIST_CERT_PASSWORD`, or a .p12 without its private key: redo `make_certificate.sh p12` |
-| `Provisioning profile doesn't include ... entitlement` | enable the capability on the App ID, delete the old App Store profile on developer.apple.com, run again |
-| `401` / `NOT_AUTHORIZED` | API key revoked or role too low; `ASC_KEY_P8_BASE64` must be the base64 of the whole .p8 |
+| `The profile doesn't fit the app target` / `doesn't include ... entitlement` | the App Store profile predates the certificate or a capability: delete it on developer.apple.com, run again (it is recreated) |
+| `401` / `NOT_AUTHORIZED` | API key revoked or role too low; `ASC_PRIVATE_KEY_B64` must be the base64 of the whole .p8 |

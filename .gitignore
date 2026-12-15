@@ -17,15 +17,11 @@ TestResults*.xcresult/
 .build/
 .swiftpm/
 
-# Tools downloaded by scripts (SwiftLint for Linux)
+# Tools downloaded by scripts (SwiftLint, asc)
 .tools/
 
-# fastlane output
-fastlane/report.xml
-fastlane/Preview.html
-fastlane/screenshots/
-fastlane/test_output/
-fastlane/README.md
+# asc state (journals, signing plans) and local config
+.asc/
 
 # Local credentials and API keys: these go in GitHub secrets, never in git
 *Secrets.swift

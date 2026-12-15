@@ -3,7 +3,7 @@
 # App Store metadata limits. Runs on Linux, macOS, Windows (WSL), Codespaces.
 #   scripts/lint.sh            # all checks
 #   scripts/lint.sh --fix      # let SwiftLint correct what it can first
-#   scripts/lint.sh --release  # also fail on TODO placeholders in fastlane/metadata
+#   scripts/lint.sh --release  # also fail on TODO placeholders in appstore/metadata
 set -euo pipefail
 source "$(dirname "$0")/env.sh"
 
