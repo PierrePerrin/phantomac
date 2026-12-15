@@ -1,0 +1,18 @@
+{
+  // Codespaces / Dev Containers: everything Phantomac needs without a Mac
+  // (lint, asc, the Apple setup, gh to start workflows). Xcode work runs on GitHub Actions.
+  "name": "Phantomac",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": {
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  "postCreateCommand": "sudo apt-get update && sudo apt-get install -y --no-install-recommends jq unzip openssl && scripts/lint.sh",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "redhat.vscode-yaml",
+        "timonwong.shellcheck"
+      ]
+    }
+  }
+}

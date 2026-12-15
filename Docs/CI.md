@@ -4,20 +4,21 @@ Every Mac-only step runs on a GitHub-hosted macOS runner; everything else runs o
 
 | Workflow | Runner | Starts | Does |
 |---|---|---|---|
-| **Lint** (`lint.yml`) | ubuntu | manual | SwiftLint strict, secrets, app.env, metadata limits |
-| **Build & test** (`build.yml`) | macOS | manual | lint, generate project, compile app + tests, run unit/UI tests |
+| **Lint** (`lint.yml`) | ubuntu | push to main, manual | SwiftLint strict, secrets, app.env, metadata limits |
+| **Build & test** (`build.yml`) | macOS | push to main (public repos only), manual | lint, generate project, compile app + tests, run unit/UI tests |
 | **TestFlight** (`testflight.yml`) | macOS | `v*` tag, manual | archive, sign, upload to TestFlight |
 | **Submit for App Review** (`app-store.yml`) | ubuntu | manual | submit a TestFlight build to App Review |
 | **App Store metadata** (`metadata.yml`) | ubuntu | manual | upload appstore/metadata |
 | **Screenshots** (`screenshots.yml`) | macOS, then ubuntu | manual | capture on simulators, optionally upload |
 
-## Why nothing runs on push (a config choice)
+## Why almost nothing runs on push (a config choice)
 
 macOS minutes are the expensive part of iOS CI: on private repositories GitHub bills them at
 a multiple of the Linux rate. Standard GitHub-hosted runners are free on public repositories;
 check GitHub's Actions billing page for the image you pick. So by
-default **no workflow runs on its own**: start them from the Actions tab or with
-`gh workflow run`, and TestFlight also runs when you push a `v*` tag.
+default only **Lint** (Linux, about a minute) runs on its own, on pushes to `main`, and
+**Build & test** too when the repository is public. Start the others from the Actions tab or
+with `gh workflow run`; TestFlight also runs when you push a `v*` tag.
 
 To change that, edit the `on:` block of a workflow:
 
@@ -28,6 +29,12 @@ on:
   push:
     branches: [main]     # Build & test on every merge, if minutes allow
 ```
+
+## Artifacts are public on public repos
+
+Anyone with a GitHub account can download the artifacts of a public repository's runs. So
+the TestFlight workflow keeps the signed IPA as an artifact only when the repository is
+private. Test results and screenshots are kept either way: don't put anything secret in them.
 
 ## Runner
 

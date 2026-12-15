@@ -2,8 +2,10 @@ name: Build & test
 
 # The compile check: generates the Xcode project, runs SwiftLint with every rule, compiles
 # the app and its tests, then runs the tests you pick on a simulator.
-# macOS runners are billed per minute on private repos (free on public ones): manual only.
-# To run it on pull requests, uncomment `pull_request` (and maybe pick `unit` as default).
+# macOS runners are billed per minute on private repos (free on public ones). So it runs by
+# hand, and on pushes to main only when the repository is public (the README badge): a
+# private copy of the template never spends macOS minutes on its own.
+# To run it on pull requests, uncomment `pull_request`.
 on:
   workflow_dispatch:
     inputs:
@@ -16,6 +18,8 @@ on:
           - unit
           - ui
           - all
+  push:
+    branches: [main]
   # pull_request:
 
 permissions:
@@ -29,6 +33,7 @@ jobs:
   build:
     name: Compile${{ (inputs.tests || 'unit') != 'none' && ' & test' || '' }}
     # Repository variable MACOS_RUNNER picks another image (Settings > Variables > Actions).
+    if: ${{ github.event_name != 'push' || !github.event.repository.private }}
     runs-on: ${{ vars.MACOS_RUNNER || 'xcode-27' }}
     timeout-minutes: 45
     steps:

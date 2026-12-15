@@ -63,8 +63,9 @@ jobs:
           BUILD_NUMBER: ${{ inputs.build_number }}
         run: scripts/testflight.sh ${BUILD_NUMBER:+--build-number "${BUILD_NUMBER}"}
 
+      # Private repos only: artifacts of a public repo can be downloaded by anyone.
       - name: Keep the IPA
-        if: ${{ success() }}
+        if: ${{ success() && github.event.repository.private }}
         uses: actions/upload-artifact@v5
         with:
           name: ${{ env.APP_TARGET }}-${{ env.APP_VERSION }}-ipa

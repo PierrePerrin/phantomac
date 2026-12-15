@@ -7,6 +7,12 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/PierrePerrin/phantomac/actions/workflows/lint.yml"><img alt="Lint" src="https://github.com/PierrePerrin/phantomac/actions/workflows/lint.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/PierrePerrin/phantomac/actions/workflows/build.yml"><img alt="Build &amp; test" src="https://github.com/PierrePerrin/phantomac/actions/workflows/build.yml/badge.svg?branch=main"></a>
+  <a href="https://codespaces.new/PierrePerrin/phantomac"><img alt="Open in GitHub Codespaces" src="https://github.com/codespaces/badge.svg" height="20"></a>
+</p>
+
+<p align="center">
   🤖 <b>AI-ready:</b> works out of the box with Codex, Copilot, Cursor, Gemini, Claude Code and any agent that reads <code>AGENTS.md</code>.
 </p>
 
@@ -37,6 +43,11 @@ take the App Store screenshots, sign and upload.
 | 💸 **Free CI on public repos** | GitHub's standard macOS runners cost nothing on public repositories. On private ones every workflow is manual or tag-triggered: no surprise minutes |
 
 ## Quick start
+
+**On an iPad, or anywhere without tools installed:** **Use this template** > **Open in a
+codespace**. The dev container (`.devcontainer/`) brings gh, jq and openssl and runs the
+lint once, so you can start the onboarding right away. Just looking around? The
+**Open in GitHub Codespaces** badge above opens Phantomac itself.
 
 **With a coding agent:** use this template, open your copy, and start the onboarding from the
 repository folder with your agent:
